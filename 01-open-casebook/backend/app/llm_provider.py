@@ -19,6 +19,10 @@ class LLMProvider:
         self.ollama_url = settings.ollama_url
         self.ollama_model = settings.ollama_model
         self.ollama_enabled = settings.ollama_enabled
+        # A 27B model on an M5 needs ~20s per call; a 4B model needs ~2-7s.
+        # Timeouts are configurable so the same code serves both.
+        self.ollama_plan_timeout = settings.ollama_plan_timeout
+        self.ollama_synthesis_timeout = settings.ollama_synthesis_timeout
 
     async def plan(self, question: str) -> dict:
         """Analyze query and provide search rewrite and route."""
@@ -146,7 +150,7 @@ class LLMProvider:
 
     async def _call_ollama(self, prompt: str) -> dict | None:
         try:
-            async with httpx.AsyncClient(timeout=6.0) as client:
+            async with httpx.AsyncClient(timeout=self.ollama_plan_timeout) as client:
                 resp = await client.post(
                     f"{self.ollama_url}/api/generate",
                     json={
@@ -169,7 +173,7 @@ class LLMProvider:
 
     async def _call_ollama_text(self, prompt: str) -> str | None:
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
+            async with httpx.AsyncClient(timeout=self.ollama_synthesis_timeout) as client:
                 resp = await client.post(
                     f"{self.ollama_url}/api/generate",
                     json={

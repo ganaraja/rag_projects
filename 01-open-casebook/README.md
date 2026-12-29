@@ -48,11 +48,35 @@ The backend uses a single `LLMProvider` with this fallback order:
 2. Ollama (`OPEN_CASEBOOK_OLLAMA_ENABLED=true`)
 3. Deterministic template fallback (always available)
 
-Example OpenRouter setup:
+**The default laptop demo runs on Ollama** — no API key required.
+
+### Ollama (default)
 
 ```bash
-cp .env.example .env
-# Edit .env and set OPEN_CASEBOOK_OPENROUTER_API_KEY=sk-or-...
+ollama pull qwen3.8:27b          # or use any model you already have
+cp .env.example .env             # .env.example already sets OLLAMA_ENABLED=true
+```
+
+`.env.example` defaults to `qwen3.8:27b`. On an M5 with 128 GB RAM this model gives
+markedly better planning and synthesis than a 4B model, at roughly 20 s per call
+(~40 s for a full search: plan + synthesis). If you want a faster demo, set
+`OPEN_CASEBOOK_OLLAMA_MODEL` to a smaller model and lower the timeouts.
+
+| Model              | Plan latency | Synthesis latency | Quality                                                                             |
+| ------------------ | ------------ | ----------------- | ----------------------------------------------------------------------------------- |
+| `qwen3.8:27b`      | ~19 s        | ~22 s             | Correct route, grounded answer, correct binding/persuasive analysis                 |
+| `Qwen:latest` (4B) | ~2 s         | ~7 s              | Mis-routed a valid question to `refuse`; echoed the case list and mangled citations |
+
+Timeouts are configurable because model size varies widely:
+
+```bash
+OPEN_CASEBOOK_OLLAMA_PLAN_TIMEOUT=90
+OPEN_CASEBOOK_OLLAMA_SYNTHESIS_TIMEOUT=120
+```
+
+### OpenRouter (optional hosted provider)
+
+```bash
 export OPEN_CASEBOOK_OPENROUTER_API_KEY="sk-or-..."
 export OPEN_CASEBOOK_OPENROUTER_MODEL="google/gemini-2.0-flash-001"
 ```
@@ -63,15 +87,22 @@ Setting `OPEN_CASEBOOK_OPENROUTER_API_KEY` is enough to enable the provider; the
 The UI shows which provider served each answer (`OpenRouter · <model>`,
 `Ollama · <model>` or `Template fallback`), read from `trace.model_mode`.
 
-### What OpenRouter does in this MVP
+### What the LLM does in this MVP
 
 - **Planning**: rewrites the question into a focused search query and picks a route
   (`document`, `structured`, `graph`, `mixed`, `refuse`) using `response_format: json_object`.
 - **Synthesis**: writes the grounded answer from the top retrieved cases.
 - **Not** used for retrieval, ranking or citation verification — those stay deterministic.
 
-If the key is missing, invalid, rate-limited or the response is malformed, the request
+If the provider is missing, slow, rate-limited or returns malformed output, the request
 still succeeds via the next provider in the chain.
+
+### Citation gate
+
+A model answer is displayed only if it names at least one retrieved case. Matching
+normalises markdown emphasis and whitespace (`*Case v. Name*, 2019 IL 123456` counts),
+because models routinely italicise case names. Otherwise the deterministic grounded
+template answer is used.
 
 ## Retrieval modes
 

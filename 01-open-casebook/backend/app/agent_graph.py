@@ -1,5 +1,6 @@
 from typing import TypedDict
 
+from .citations import cited_cases
 from .llm_provider import LLMProvider
 
 
@@ -46,10 +47,12 @@ class OpenCasebookAgent:
         # Try LLM synthesis first if cases exist, otherwise use template composition
         reranked_mode = next((m for m in modes if m["mode"] == "reranked"), None)
         reranked_cases = reranked_mode["cases"] if reranked_mode else []
-        
+
         llm_answer = await self.llm.synthesize_answer(state["question"], reranked_cases)
         known_citations = result["citations"]
-        if llm_answer and any(citation in llm_answer for citation in known_citations):
+        # Compare with markdown/whitespace normalisation: models often write
+        # `*Case v. Name*, 2019 IL 123456`, which exact matching would reject.
+        if llm_answer and cited_cases(llm_answer, known_citations):
             state["answer"] = llm_answer
         else:
             state["answer"] = result["answer"]

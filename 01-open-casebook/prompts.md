@@ -115,3 +115,6 @@ Finish the MVP: add `.env.example`, document the LLM modes and retrieval metrics
 23. The citation gate is load-bearing: a hosted model frequently cites a case it recalls rather than one that was retrieved, so an answer must name a retrieved citation or be replaced by the deterministic template answer.
 24. Surface `trace.model_mode` in the UI so a demo can show which provider served the answer; keep the label mapping in one helper and test both branches.
 25. Test the agent with a stub LLM that records calls: plan rewrite is used for retrieval, a citation-bearing answer is accepted, an unretrieved citation is rejected, and a refused question never calls the model.
+26. Normalise markdown and whitespace before the citation gate; models italicise case names and exact matching rejects grounded answers.
+27. Pick the local model empirically: a 27B model routed and synthesised correctly where a 4B model returned `refuse` and mangled citations. Make Ollama timeouts configurable (~20 s per call for 27B).
+28. Force the deterministic provider in `backend/tests/conftest.py` so a local `.env` with Ollama enabled does not slow the test suite to ~40 s per API test.
