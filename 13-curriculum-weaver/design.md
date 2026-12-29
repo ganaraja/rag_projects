@@ -425,3 +425,146 @@ Textbook, OCW and paper updates are sporadic and bounded. RabbitMQ is appropriat
 ### Why not the alternative by default
 
 Kafka is not justified unless the platform continuously ingests many institutional learning sources.
+## MVP Agentic Runtime: LangGraph, Ollama, Google ADK and Strands
+
+The MVP adds real agent behavior through a bounded LangGraph runtime, while preserving the deterministic retrieval, SQL and evidence engines.
+
+### Runtime stack
+
+| Component      | MVP choice                                                 | Production extension                                                        |
+| -------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Orchestrator   | LangGraph graph, Pydantic state and PostgreSQL checkpoints | queue-backed LangGraph workers and resumable distributed execution          |
+| Local model    | Ollama quantized instruct/VLM model                        | model gateway, canary routing and hosted/Bedrock models                     |
+| Google adapter | Optional Google ADK specialist adapter                     | independently deployed ADK/A2A specialist for vision or Google-hosted model |
+| AWS adapter    | Optional AWS Strands specialist adapter                    | independently deployed Strands/A2A specialist using Bedrock and AWS IAM     |
+| Tool plane     | In-process or local MCP servers                            | authenticated network MCP servers with least privilege                      |
+| State          | PostgreSQL                                                 | PostgreSQL plus Redis cache and distributed trace storage                   |
+
+### Project specialist design
+
+Use Goal/Baseline Planner -> Concept/SQL Retriever -> Synthesizer -> Equation/Safety. The roles are LangGraph nodes for the MVP and may become A2A services only after the production deployment boundary is justified.
+
+### MVP agent state
+
+```python
+class AgentState(BaseModel):
+    request_id: str
+    tenant_id: str
+    user_text: str
+    route: Literal["document", "structured", "graph", "vision", "mixed", "refuse"]
+    entities: dict[str, Any]
+    evidence_ids: list[str]
+    tool_calls: list[ToolCall]
+    citations: list[Citation]
+    agent_results: dict[str, dict[str, Any]]
+    safety_status: Literal["approved", "review", "refused"]
+    model_mode: Literal["none", "ollama", "adk", "strands"]
+    trace_id: str
+```
+
+### Ollama provider adapter
+
+```python
+class ModelProvider(Protocol):
+    async def complete(self, prompt: str, schema: type[BaseModel]) -> BaseModel: ...
+
+
+class OllamaProvider:
+    async def complete(self, prompt: str, schema: type[BaseModel]) -> BaseModel:
+        # Use the Ollama API, validate JSON against the Pydantic schema,
+        # enforce timeout and return a retryable provider error on failure.
+        ...
+
+
+class TemplateProvider:
+    async def complete(self, prompt: str, schema: type[BaseModel]) -> BaseModel:
+        # Deterministic fallback implementing the same output contract.
+        ...
+```
+
+### LangGraph implementation topology
+
+```mermaid
+flowchart TB
+    UI[React] --> API[FastAPI]
+    API --> Lang[LangGraph runtime]
+
+    Lang --> Guard[Safety guard node]
+    Guard --> Plan[Planning specialist node]
+    Plan --> State{Typed route state}
+
+    State --> Document[Document retrieval subgraph]
+    State --> Structured[Structured SQL subgraph]
+    State --> Graph[Graph traversal subgraph]
+    State --> Vision[Vision subgraph when applicable]
+
+    Document --> MCPD[MCP BM25/Qdrant]
+    Structured --> MCPS[MCP PostgreSQL]
+    Graph --> MCPG[MCP graph]
+    Vision --> Model[Ollama VLM or Google ADK adapter]
+
+    MCPD --> Merge[Evidence merge and ranking]
+    MCPS --> Merge
+    MCPG --> Merge
+    Model --> Merge
+
+    Merge --> Verify[Evidence verification node]
+    Verify --> Domain[Domain safety node]
+    Domain -->|review/refuse| Human[Human review]
+    Domain -->|approved| Answer[Grounded response node]
+    Human --> Answer
+
+    Answer --> PG[(PostgreSQL checkpoint and trace)]
+    Answer --> Cache[(Redis validated plan/cache)]
+
+    Lang -.optional.-> Strands[AWS Strands adapter]
+    Lang -.optional.-> ADK[Google ADK adapter]
+    Strands -.A2A external boundary.-> Lang
+    ADK -.A2A external boundary.-> Lang
+```
+
+### Agent and MCP sequence
+
+```mermaid
+sequenceDiagram
+    participant U as React
+    participant API as FastAPI
+    participant LG as LangGraph
+    participant O as Ollama provider
+    participant MCP as MCP servers
+    participant E as Evidence agent
+
+    U->>API: Question and project context
+    API->>LG: AgentState from request
+    LG->>O: Generate typed plan or return template fallback
+    O-->>LG: Plan JSON validated by Pydantic
+    LG->>MCP: Invoke retrieval and SQL tools
+    MCP-->>LG: Typed results and evidence IDs
+    LG->>E: Merge evidence and verify claims
+    E-->>LG: Verified/unsupported claim set
+    LG->>LG: Safety, citation and policy decision
+    LG-->>U: Answer, trace or human review
+```
+
+### Adapter implementation
+
+- A provider-neutral `AgentAdapter` interface exposes `execute(task, state, evidence_ids, timeout)` and returns a typed `AgentResult`.
+- The Ollama adapter is local and default in the MVP.
+- The Google ADK adapter is disabled unless a selected Google model or vision capability passes a benchmark and MCP/A2A compliance test.
+- The AWS Strands adapter is disabled in the laptop MVP and enabled for AWS-managed production specialists.
+- External adapters receive evidence IDs and policy scope, not broad database credentials.
+
+### Agentic reliability
+
+- Every LangGraph node has timeout, retry and circuit-breaker policy.
+- Tool calls are capped and every state transition is checkpointed.
+- Ollama outputs are JSON schema validated before leaving the provider boundary.
+- Unsupported evidence and malformed provider output trigger template degradation.
+- Human review is a checkpoint node; a resumed run retains the original evidence and index version.
+
+### Agentic testing
+
+- pytest: Pydantic state, LangGraph routing, Ollama mock/failure, ADK/Strands adapter contracts, MCP schemas, checkpoint resume and safety escalation.
+- Jest: agent mode indicator, planning state, evidence trace, provider fallback, human review and A2A unavailable states.
+- Load tests measure graph step latency, provider latency, tool latency, p95/p99 end-to-end latency and retry behavior.
+- Evaluation compares no-agent, rules, LangGraph+Ollama and optional ADK/Strands adapters on correctness, grounding, route accuracy and cost.

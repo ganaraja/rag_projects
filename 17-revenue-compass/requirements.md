@@ -471,6 +471,108 @@ Suggested stack: Python 3.11, DuckDB, `sqlglot`, `sentence-transformers` (`bge-s
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MVP   | A laptop demo (CPU, 16 GB, no paid service) answers business questions with validated SQL, shows definitions and citations, enforces row-level security, refuses unsafe requests, and shows a scoreboard with ablations and analyst-hours saved.                    |
 | Full  | 50 gold queries on the full warehouse meet the brief's targets (exact 70%+, semantic 85%+, hallucination < 5%, safety 99%+, latency < 5 s), with GraphRAG, RAPTOR and derivative artifacts measured, human evaluation, ablations and a documented failure analysis. |
+
+## 4.10 MVP multi-agent implementation and Ollama
+
+The MVP is agentic even though the core search and SQL engines remain deterministic. It must demonstrate real role separation, typed handoffs and bounded tool use.
+
+### MVP framework architecture
+
+| Layer                             | Framework or runtime   | MVP requirement                                                                                                                                                                                               |
+| --------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary graph orchestrator        | **LangGraph**          | Implement query routing, agent handoff, checkpointing, retries and human-review branches as the main runtime.                                                                                                 |
+| Local model runtime               | **Ollama**             | Run one small 3B–8B instruct model through an OpenAI-compatible or native HTTP adapter for parsing and synthesis. The core result must not depend on it.                                                      |
+| Google specialist adapter         | **Google ADK**         | Optional for a production-style specialist service or Google-hosted model. Use it only behind a framework-neutral agent interface and verify its MCP/A2A/Ollama provider support in the selected SDK version. |
+| AWS specialist adapter            | **AWS Strands Agents** | Optional for AWS-hosted production specialist agents using Bedrock or an Ollama/OpenAI-compatible endpoint behind an adapter. It is not required by the laptop MVP.                                           |
+| Tool plane                        | **MCP**                | PostgreSQL, Qdrant, BM25, graph, source and citation tools are exposed through MCP with JSON schemas.                                                                                                         |
+| Cross-service agent collaboration | **A2A**                | Optional for independently deployed specialist services only. MVP specialist agents communicate through LangGraph state unless A2A is explicitly enabled.                                                     |
+
+**Recommended MVP combination:** LangGraph orchestrates 3–5 typed specialist roles; Ollama supplies local language capability; PostgreSQL/Qdrant/BM25 remain MCP tools; Google ADK and AWS Strands are adapter-tested but not required for the demo. This gives an agentic MVP while preserving a deterministic fallback.
+
+### Required MVP agent topology
+
+Use these specialist roles for Revenue Compass:
+
+1. **PLAN_AGENT:** metric/time/segment parsing, Text-to-SQL generation, row-level-security review, metric validation and ambiguity guardrail
+2. **RETRIEVAL_AGENT:** invokes BM25, dense and structured retrieval tools through MCP.
+3. **EVIDENCE_AGENT:** validates citations, numbers, source versions and unsupported claims.
+4. **SAFETY_AGENT:** applies domain guardrails and decides whether to answer, abstain or request human review.
+5. **UPDATE_AGENT:** optional for source or index refresh and index-promotion review.
+
+Only the RETRIEVAL_AGENT and UPDATE_AGENT may call external corpus tools. Only the EVIDENCE_AGENT may validate citations. Only the SAFETY_AGENT may mark a response as refused or human-review-required.
+
+### Ollama integration requirements
+
+- Use Ollama through a provider interface so the MVP can switch among Ollama, a hosted model and a template-only mode.
+- The default model is a 3B–8B quantized instruct model appropriate for the M5; the exact model, licence and context length are recorded as a verified configuration.
+- Set temperature to 0–0.2 for parsing and 0.2–0.5 for synthesis, with JSON output and Pydantic schema validation.
+- Every model call receives source snapshot, index version, retrieved evidence IDs and a timeout budget.
+- Cache validated plans and summaries in Redis/PostgreSQL for repeated runs. Cache keys include prompt template version, model, snapshot and index version.
+- If Ollama is slow, unavailable or malformed, degrade to rule/templates and continue without a paid API.
+- Never send invention, patient, journalist, permit or proprietary text to an external model unless the UI explicitly approves it.
+
+### Google ADK and AWS Strands integration requirements
+
+- Implement `AgentProvider` and `AgentRuntime` adapters in Python. LangGraph owns state and routing; provider adapters execute one specialist task.
+- Google ADK is an optional specialist runtime for vision, translation or hosted model review where Google services provide demonstrable benefit.
+- AWS Strands is an optional production runtime for Bedrock-backed or AWS-managed specialists. Use a provider-neutral task schema so the same LangGraph state can run on Ollama, ADK or Strands.
+- ADK and Strands adapters must support the same MCP tool policy, A2A lifecycle and audit envelope.
+- Do not run ADK or Strands in-process solely as aliases for LangGraph nodes. Enable an external runtime only when it adds isolation, a real provider capability or an independent deployment boundary.
+- The MVP must include a LangGraph + Ollama run that passes the project acceptance test without ADK or Strands.
+
+### Agent output contracts
+
+- `Plan`: route, entities, filters, subqueries, confidence and clarification need.
+- `Retrieval`: evidence IDs, source versions, ranked results and stage traces.
+- `Evidence`: claim/citation pairs, verified facts, unsupported claims and confidence.
+- `Safety`: answer/refuse/review status, reason codes and applicable policy.
+- `FinalAnswer`: response, evidence, caveats, model mode and execution trace.
+
+### MVP Mermaid: agentic request flow
+
+```mermaid
+flowchart LR
+    Request[React request] --> API[FastAPI]
+    API --> Lang[LangGraph orchestrator]
+    Lang --> Plan[PLAN_AGENT with Ollama or rules]
+    Plan --> Route{Typed route}
+    Route --> MCP[MCP tool router]
+    MCP --> BM25[BM25]
+    MCP --> Qdrant[Qdrant]
+    MCP --> PG[PostgreSQL]
+    MCP --> Graph[Graph tools]
+    BM25 --> Evidence[Retrieval evidence]
+    Qdrant --> Evidence
+    PG --> Evidence
+    Graph --> Evidence
+    Evidence --> Verifier[EVIDENCE_AGENT]
+    Verifier --> Safety[SAFETY_AGENT]
+    Safety -->|High risk| Human[Human review]
+    Safety -->|Approved| Response[Grounded answer]
+    Human --> Response
+    Response --> Trace[PostgreSQL checkpoint and trace]
+
+    Lang -.optional specialist.-> ADK[Google ADK adapter]
+    Lang -.optional production.-> Strands[AWS Strands adapter]
+    ADK -.A2A only if deployed.-> Lang
+    Strands -.A2A only if deployed.-> Lang
+```
+
+### MCP and A2A within the MVP
+
+- LangGraph specialist nodes call MCP tool servers in-process or over local authenticated transport.
+- A2A is disabled for normal MVP execution. Enable it only for a genuinely independent specialist service or externally reviewed role.
+- An A2A-enabled specialist publishes an Agent Card, accepts LangGraph task payloads and returns typed artifacts plus evidence IDs.
+- MCP capabilities, SQL permissions and source access are not delegated to an agent by prompt. They remain enforced in the tool server and policy layer.
+
+### Agentic evaluation and acceptance
+
+- Add pytest cases for plan schema, provider fallback, Ollama failure, tool failure, state resume, evidence verification and safety escalation.
+- Add Jest cases for agent mode, progress, checkpoint/human review, A2A disabled/enabled and provider fallback states.
+- Report route accuracy, tool-call success, evidence grounding, agent step latency, Ollama fallback rate and total p50/p95/p99 latency.
+- Compare no-agent, LangGraph + rules, LangGraph + Ollama and optional ADK/Strands adapters on the project test set.
+- The MVP fails review if agent composition is not repeatable or if an LLM can produce a result without verifiable evidence.
+
 ## Queue-based production decision: Revenue Compass
 
 ### Queue assessment
