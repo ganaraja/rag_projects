@@ -200,6 +200,160 @@ Scaled-down versions of the five experiments in the brief. All must run from one
 - Structure-aware chunking > semantic > fixed-size.
 
 ---
+## 4.8 Agentic orchestration and MCP
+
+Every MVP must use the retrieval pipeline as a deterministic core, not as an unbounded autonomous agent. Agents may plan, route and compose results only through allowlisted tools and typed outputs.
+
+### Framework assessment
+
+| Framework              | Fit for this use case                                                                                                                                                                                    | MVP recommendation                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **LangGraph**          | Strongest fit for stateful, branchable and resumable RAG workflows. It supports explicit graph state, checkpoints, retries, human-in-the-loop review and deterministic test fixtures.                    | **Primary orchestrator** for query routing, document/SQL fusion, guardrails and evidence generation.            |
+| **Google ADK**         | Good fit for structured multi-agent systems and tool-calling, especially in a Google-hosted ecosystem. Its usability depends on the deployed model/provider and MCP compatibility in the target release. | Optional for a specialist subagent pattern or a Gemini/Vision deployment.                                       |
+| **AWS Strands Agents** | Good fit for model-led tool loops and AWS-native operations such as Bedrock, Lambda, IAM and CloudWatch.                                                                                                 | Optional for AWS-hosted production; keep orchestration logic in a framework-adapter interface to avoid lock-in. |
+
+**Recommended combination:** use **LangGraph as the primary state machine** for predictable retrieval and safety behavior. Add **Google ADK or Strands only as a replaceable specialist-adapter layer** where their ecosystem integration provides clear value. Do not require all three in the MVP.
+
+### Agent roles
+
+- **Router agent:** classifies document, structured, graph or mixed intent and creates a typed execution plan.
+- **Retrieval agents:** invoke BM25, Qdrant and PostgreSQL tools; these agents do not generate final legal conclusions.
+- **Evidence agent:** verifies citations and blocks claims not present in retrieved sources.
+- **Update agent:** discovers source changes, builds candidate indexes and requests publication approval.
+- **Guardrail agent:** handles request/response policy checks and abstention.
+- **Human-review node:** pauses high-risk or low-confidence answers for an approved operator.
+
+### MCP requirements
+
+- Expose PostgreSQL, Qdrant, BM25, source-ingestion, citation-verification, evaluation and re-index tools through MCP servers.
+- MCP tools must use explicit JSON schemas, typed results and operation identifiers.
+- Read-only tools use least-privilege identities. SQL tools expose SELECT-only templates and reject arbitrary DDL/DML.
+- MCP resources must include source snapshot, index version and retrieval trace metadata.
+- MCP tool calls are logged with request ID, tool name, arguments, result status and latency.
+- The MVP can run MCP servers locally or in-process; production moves them to authenticated network endpoints.
+
+### Agent state and control
+
+- Store graph state as Pydantic models, not free-form prompt text.
+- Persist checkpoints in PostgreSQL for resume, audit and replay.
+- Bind every agent action to a trace and evidence record.
+- Cap tool calls, retries and total latency per run.
+- Render an execution trace in the React UI for operators.
+### Multi-agent and A2A requirements
+
+Use a small, bounded multi-agent architecture. A2A is for collaboration **between autonomous or independently deployed agents**. It is not a replacement for MCP: MCP exposes tools and data resources; A2A exchanges tasks, capabilities and results between agents.
+
+- The MVP should use one primary **LangGraph orchestrator agent** and specialist agents only where isolation improves correctness or deployment boundaries.
+- Suitable specialist agents include a query-analysis agent, retrieval agent, evidence-verification agent, update-monitoring agent and human-review coordinator.
+- BM25, Qdrant, PostgreSQL, graph traversal and evaluation remain MCP tools, not A2A services.
+- Google ADK agents may use A2A for a specialist Gemini/Vision or hosted review service.
+- AWS Strands agents may use A2A when a specialist runs as an independently deployed AWS service.
+- Where agents are only LangGraph nodes inside one process, communicate through typed graph state; do not add network A2A overhead.
+
+**A2A protocol requirements:**
+
+- Publish an Agent Card containing name, description, capabilities, authentication method and supported task types.
+- Use the A2A task lifecycle: submitted, working, input-required, completed, failed or cancelled.
+- Use JSON-schema payloads and typed artifacts for every task, result and error.
+- Include correlation ID, source snapshot or index version, evidence IDs, policy scope and expiration in task metadata.
+- Authenticate agents and authorize task types per tenant or deployment boundary.
+- Keep the human-review agent as a final checkpoint for high-risk or low-confidence work.
+- Never allow an A2A agent to bypass MCP read/write restrictions, SQL allow-lists or citation verification.
+- Log A2A messages with the execution trace, but redact PII and confidential source text.
+- Add retry, timeout, cancellation and idempotency keys. Production can use A2A over authenticated HTTP transport with streaming only when useful.
+
+**Project-specific use:** add an A2A specialist only when the project naturally crosses an external or independently maintained service boundary, for example page-vision analysis, a clinical-review service, an external compliance-monitor or a governed data-warehouse service. The MVP must still pass with A2A disabled.
+
+### MVP test requirements
+
+- pytest for routing decisions, MCP tool schemas, retries, checkpoint resume, guardrails and high-risk abstention.
+- Jest for agent progress, trace, human-review and MCP failure states.
+- Evaluation must compare deterministic no-agent fallback against LangGraph orchestration and report routing accuracy, latency and tool-call failure rate.
+
+## 4.9 Production scalability, performance, reliability and security enhancements (future)
+
+The MVP is intentionally laptop-sized. The following are **production enhancements**, not requirements for the MVP build. Every production deployment must map these controls to the project's actual load, SLO and risk profile.
+
+### Scalability
+
+- Run FastAPI, React edge delivery and agent workers as stateless services. Store sessions, checkpoints, idempotency keys and caches in Redis/PostgreSQL rather than in process memory.
+- Place stateless API and retrieval replicas behind a load balancer. Define Kubernetes HPA or equivalent policies for CPU, memory, queue depth and RPS.
+- Account for model warm-up, index cache warm-up and connection startup in scale-out thresholds.
+- Use PostgreSQL read replicas for read-heavy workloads. Partition or shard write-heavy datasets only after query and growth analysis; do not add sharding to the MVP without evidence.
+- Use RabbitMQ or managed work queue according to the project-specific queue decision below. Consumers must be restart-safe, acknowledged, horizontally scalable and idempotent.
+- Qdrant collections, PostgreSQL partitions and source snapshots must support incremental updates without rebuilding the serving corpus.
+
+### Performance and latency
+
+- Define SLOs by phase: p50/p95/p99 retrieval, reranking, agent orchestration, SQL, response composition and total request latency.
+- Add CDN caching for React/static assets, Redis/Memcached for repeated metadata/results, and bounded in-process caches for models and config. Document TTL, stale-while-revalidate and invalidation on source/index changes.
+- Use PostgreSQL indexes matching the real access patterns, connection pooling and EXPLAIN-based query review. Reject known N+1 patterns and paginate list APIs.
+- Batch embedding, source ingestion and re-ranking work where throughput matters. Use compression, pagination and streaming responses to minimize payload and round-trips.
+- Preserve a deterministic no-LLM/no-agent fast path for availability and low-latency demonstrations.
+- Target the MVP's project-specific latency, but production capacity tests must measure p95/p99 rather than averages.
+
+### Reliability and fault tolerance
+
+- Eliminate API, worker, PostgreSQL and Qdrant single points of failure through multi-AZ replicas, backups and failover. For the MVP, document a single-instance fallback; production must define active-active or active-passive behavior.
+- Apply timeouts, bounded retries with exponential backoff and jitter, circuit breakers and bulkheads around PostgreSQL, Qdrant, LLM, MCP and A2A dependencies.
+- Add API gateway rate limits, per-user and per-IP quotas, concurrency limits and load-shedding/degraded modes.
+- Use idempotency keys for ingestion, mutation and agent tasks. Retry-safe data imports must not duplicate chunks or evidence.
+- Automated backups need immutable snapshots and tested restore procedures. Define RTO and RPO per data tier.
+- The index promotion process must be atomic: candidate collection, validation and rollback while preserving the current serving index.
+
+### Security and identity
+
+- Use OAuth 2.0/OIDC for users and mTLS or workload identity for service-to-service communication.
+- Enforce RBAC/ABAC with least privilege. MCP, A2A, SQL and ingestion identities must receive only their own required capabilities.
+- Encrypt TLS 1.3 in transit and AES-256 or platform-equivalent encryption at rest for PostgreSQL, Qdrant, Redis, object storage and backups.
+- Store credentials in AWS Secrets Manager, Vault or an equivalent secret manager. Never commit API keys or model credentials.
+- Place WAF and DDoS controls at the edge. Validate JSON schemas, URL destinations, file types and SQL/LLM tool inputs; reject SSRF, prompt-injection, SQLi and XSS patterns.
+- Scan dependencies and containers, sign images, use non-root runtime users and maintain immutable audit logs for source changes, SQL execution, index promotion and human approvals.
+
+### Maintainability and developer experience
+
+- Use a modular monolith or explicitly bounded services with versioned API and event schemas.
+- Maintain backward-compatible API and PostgreSQL migrations, including expand/contract migration patterns.
+- Use CI/CD for backend, React, database migrations, MCP/A2A contracts, infrastructure and evaluation fixtures.
+- Unit, integration, contract, browser, load and security tests must run automatically; release promotion must require the project evaluation gate.
+
+### Observability and SLOs
+
+- Emit structured logs, RED/USE metrics and OpenTelemetry traces across React/API, LangGraph, MCP, A2A, PostgreSQL, Qdrant and queues.
+- Define availability, latency, correctness and safety SLOs. Alert on p95/p99 regressions, queue age, stale indexes, MCP/A2A failures, guardrail rejection anomalies and audit gaps.
+- Track ingestion lag, source snapshot age, index age, cache hit rate, retrieval faithfulness and failed/retried operations.
+
+### Cost efficiency and FinOps
+
+- Budget compute, memory, storage, network, model calls and embedding/Qdrant operations separately.
+- Use cache hits, batch jobs, autoscaling and hot/warm/cold storage tiers to reduce cost. Quarantine runaway jobs and third-party API usage.
+- Track token/API spend per tenant and query, with budgets and rate limits.
+- Reproduce cost reports per 1K queries, 1K ingested documents and 1K index operations.
+
+### Data governance and disaster recovery
+
+- Classify content and metadata, and encode residency, retention, PII and licensing rules in source manifests.
+- Apply masked or restricted columns and tenant-aware RLS outside the LLM. Redact PII from logs and A2A messages.
+- Choose ACID PostgreSQL transactions for authoritative state and explicit idempotent/eventual consistency for source, vector and cache replicas.
+- Define RTO/RPO, backup frequency, restore tests and region-failover runbooks for PostgreSQL, Qdrant, Redis/object storage and audit logs.
+
+### Usability and product fit
+
+- Serve cached or partial results and clearly label degraded, stale or offline modes instead of blank failures.
+- Localize key workflows and timestamps, and conform to WCAG 2.2 AA for the React interface.
+- Every performance, resilience or security control must degrade safely and preserve citations, auditability and the domain-specific disclaimer.
+
+### Production trade-off matrix
+
+| Pillar | Primary metric | Main bottleneck | Key lever |
+|---|---|---|---|
+| Scalability | max concurrent users / RPS | Stateful services or database writes | stateless replicas, queues, replicas/partitioning |
+| Performance | p95/p99 total latency | disk, network, model or index hops | caches, indexes, pooling, batching |
+| Reliability | availability and recovery | cascading downstream failures | circuit breakers, multi-AZ, retries, rate limits |
+| Security | detection and response time | over-privilege or exposed APIs | OIDC/mTLS, encryption, WAF, signed images |
+| Operability | lead time and MTTR | weak observability or coupling | CI/CD, tracing, SLO alerts, modular boundaries |
+| Cost | cost per 1K queries/documents | idle compute and external API usage | autoscaling, caching, token budgets |
+| Governance | RTO/RPO and compliance findings | stale or uncontrolled data | lineage, residency, retention, restore tests |
 
 ## 5. Suggested architecture
 
@@ -242,3 +396,44 @@ Suggested stack: Python 3.11, `sentence-transformers`, `qdrant-client`, `rank_bm
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MVP   | A live laptop demo shows hybrid + re-rank beating BM25 on a 20-query scoreboard, with binding-authority ranking, verified citations and guardrails. |
 | Full  | All 5 experiments are reported on 220k cases with 50+ labeled queries, an ablation study and a failure analysis.                                    |
+## Queue-based production decision: Open Casebook
+
+### Queue assessment
+
+**Recommended production choice:** RabbitMQ primary; Kafka optional for replay and corpus-event fan-out
+
+| Workload characteristic | Why it matters                                               | Required queue behavior                                                                                |
+| ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Arrival pattern         | Sources, users and background jobs arrive at different rates | Preserve ordering only where the project requires it; otherwise allow parallel workers                 |
+| Payload                 | Documents, embeddings or structured events differ in size    | Store large artifacts in object storage and pass snapshot/record IDs in messages                       |
+| Replay                  | Some reprocessing needs to replay a source window            | Use an immutable topic or broker retention when replay is required; otherwise use a durable task queue |
+| Delivery                | Correctness may require exactly-once effects                 | Use at-least-once delivery plus idempotency keys and outbox/inbox state                                |
+| Consumption             | Multiple independent consumers may need the same event       | Use Kafka consumer groups or RabbitMQ exchanges according to the selected topology                     |
+
+### Queue selection by project workload
+
+```mermaid
+flowchart TD
+    Work[Open Casebook workload] --> Q1{Continuous high-volume event stream?}
+    Q1 -->|Yes| Kafka[Kafka: partitioned replayable stream]
+    Q1 -->|No| Q2{Task fan-out and acknowledgement priority?}
+    Q2 -->|Yes| Rabbit[RabbitMQ: durable task exchange]
+    Q2 -->|No| Q3{Low-volume scheduled source jobs?}
+    Q3 -->|Yes| Task[RabbitMQ or managed work queue]
+    Q3 -->|No| Scheduled[Scheduler plus worker without broker]
+
+    Kafka --> Replay[Replay and audit]
+    Rabbit --> Ack[Retry and dead-letter]
+    Task --> Ack
+```
+
+### Functional queue requirements
+
+- The MVP queue behavior may use an in-process or Redis-backed task adapter, but it must implement the same job states and idempotency contract as production.
+- Every ingestion, embedding, graph, evaluation and index-promotion job gets a source snapshot, job ID, idempotency key and retry policy.
+- Large files, vectors and generated reports are stored in object storage; queue messages carry references, not document bodies.
+- Poison messages go to a dead-letter queue with the source, error and replay instructions.
+- Worker restarts resume without duplicating PostgreSQL rows, Qdrant points or source snapshot records.
+- Queue depth and oldest message age are SLO inputs for autoscaling and source freshness alerts.
+
+**Acceptance gate:** demonstrate at-least one delivery, retry, poison-message, restart and replay scenario for the selected broker. Load-test the broker against 2x forecast throughput and the project’s source snapshot size.
