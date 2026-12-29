@@ -96,7 +96,7 @@ An **as-of date** is fixed in config (default chosen so "last quarter" is a comp
 **Indexing (local, no paid service)**
 
 - **FR-7** BM25 over table names, column names, comments and glossary text.
-- **FR-8** Dense index with a small local embedding model (`bge-small-en-v1.5` or `e5-small`, 384-d) in FAISS or NumPy. The brief's `text-embedding-3-large` is optional and used only for the model comparison if a key is supplied.
+- **FR-8** Dense index with a small local embedding model (`bge-small-en-v1.5` or `e5-small`, 384-d) in Qdrant. The brief's `text-embedding-3-large` is optional and used only for the model comparison if a key is supplied.
 - **FR-9** Relational schema index with explicit FK relations, used to complete a join path after retrieval.
 
 **Knowledge enrichment (scaled down)**
@@ -271,7 +271,7 @@ An **as-of date** is fixed in config (default chosen so "last quarter" is a comp
  Faker generator ─► DuckDB warehouse (7 tables, planted facts)
         │                    │
         │            introspection ─► schema index (tables, cols, FKs, stats)
- schema docs / glossary / past queries ─► chunker (table | term | query) ─► BM25 + FAISS
+ schema docs / glossary / past queries ─► chunker (table | term | query) ─► BM25 + Qdrant
         │                                                    │
         └──► schema + metric-lineage graph (networkx) ◄─ RAPTOR-lite summaries, metric cards
                                                              │
@@ -284,7 +284,7 @@ An **as-of date** is fixed in config (default chosen so "last quarter" is a comp
           ─► answer card (number, SQL, definition, assumptions, citations) ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, DuckDB, `sqlglot`, `sentence-transformers` (`bge-small-en-v1.5` or `e5-small`), `rank_bm25`, `faiss-cpu`, `networkx`, Faker, Streamlit or Gradio, Ollama (optional), pytest, Make.
+Suggested stack: Python 3.11, DuckDB, `sqlglot`, `sentence-transformers` (`bge-small-en-v1.5` or `e5-small`), `rank_bm25`, `qdrant-client`, `networkx`, Faker, Streamlit or Gradio, Ollama (optional), pytest, Make.
 
 ## 6. Datasets and models (from the brief)
 

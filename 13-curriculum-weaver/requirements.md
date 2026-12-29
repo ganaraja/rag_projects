@@ -87,12 +87,12 @@ Sources are downloaded by script, not committed. Verify the licence of each sour
 - **FR-1** Extract text from PDF and HTML (PyMuPDF, trafilatura or BeautifulSoup). Preserve headings, equations (LaTeX or Unicode as extracted), code blocks and figure captions. Keep a per-source raw-text snapshot for the verbatim equation check.
 - **FR-2** Concept-driven chunking: one pedagogical unit per chunk (definition, worked example, proof, derivation, code cell, or intuition paragraph), roughly 500–1,500 tokens, split on subsection boundaries and not on fixed windows. A fixed-size baseline is kept for comparison.
 - **FR-3** Chunk metadata follows the brief: `chunk_id`, `source` (textbook or site, chapter, author, page), `depth` (intro | intermediate | advanced), `concept_tags[]`, `prerequisites[]`, plus `chunk_type` (definition | derivation | example | code | intuition | application) and `year`. Depth is labelled by rules (source level, math density) with a small LLM or a cross-check as an option. Report the depth-label agreement on a hand-labelled sample of 50 chunks.
-- **FR-4** Build the SQLite structured store with the brief's tables: `concepts(concept_id, name, definition, depth_level)`, `prerequisites(concept_id, prerequisite_concept_id)`, `textbooks(textbook_id, title, author, year)`, `chapters(chapter_id, textbook_id, concept_set, page_range)`, `student_interactions(student_id, concept_id, interaction_type, timestamp, duration)`. The prerequisite graph is hand-built for 30 concepts and cross-checked against the table of contents order in the textbooks.
+- **FR-4** Build the PostgreSQL structured store with the brief's tables: `concepts(concept_id, name, definition, depth_level)`, `prerequisites(concept_id, prerequisite_concept_id)`, `textbooks(textbook_id, title, author, year)`, `chapters(chapter_id, textbook_id, concept_set, page_range)`, `student_interactions(student_id, concept_id, interaction_type, timestamp, duration)`. The prerequisite graph is hand-built for 30 concepts and cross-checked against the table of contents order in the textbooks.
 
 **Indexing and enrichment**
 
-- **FR-5** BM25 (SQLite FTS5 or `rank_bm25`) for concept names and technical keywords.
-- **FR-6** Dense index (FAISS, CPU) with a small open model (`bge-small-en-v1.5` or `e5-small-v2`). **Compare at least two models** (e.g. add `all-MiniLM-L6-v2`) on the MVP test set. Check the brief's embedding-space property: "SGD" to "Adam" is closer than "SGD" to "Bayesian networks" (report a small distance table).
+- **FR-5** BM25 (PostgreSQL full-text search or `rank_bm25`) for concept names and technical keywords.
+- **FR-6** Dense index (Qdrant, CPU) with a small open model (`bge-small-en-v1.5` or `e5-small-v2`). **Compare at least two models** (e.g. add `all-MiniLM-L6-v2`) on the MVP test set. Check the brief's embedding-space property: "SGD" to "Adam" is closer than "SGD" to "Bayesian networks" (report a small distance table).
 - **FR-7** RAPTOR-style tree: cluster chunks by concept (UMAP plus GMM, or agglomerative clustering as a lighter fallback), then summarise each cluster at three depths. Parents link to sub- and super-concepts. With an LLM (Ollama, small model) summaries are abstractive. **Without an LLM** they are extractive (key-sentence selection, depth-specific templates) and flagged "extractive". Pre-generated summaries are cached so `make demo` never needs an LLM.
 - **FR-8** Derivative artifacts for the 5 core concepts: the three-depth rewrites, and code walkthroughs (original NumPy, annotated intro version, advanced JAX version showing autodiff and vectorisation). Every artifact stores its **source chunk IDs** and a `generated_by` stamp (LLM or extractive). Code walkthroughs are executed once in a build-time smoke test.
 - **FR-9** The index build reports size, time and per-stage counts. Target: build under 20 minutes without an LLM, on a laptop CPU (verify).
@@ -243,9 +243,9 @@ The brief gives no numeric targets. These are hypotheses, not claims.
 ## 5. Suggested architecture
 
 ```
- Textbooks / OCW / Distill / arXiv / notebooks ─► extract ─► concept-driven chunker ─► chunk store (SQLite + FTS5)
+ Textbooks / OCW / Distill / arXiv / notebooks ─► extract ─► concept-driven chunker ─► chunk store (PostgreSQL full-text search)
                                                                     │                        │
-                                                                    ├─► FAISS (small local embeddings)
+                                                                    ├─► Qdrant (small local embeddings)
                                                                     ├─► RAPTOR: cluster ─► 3-depth summaries ─► tree
                                                                     ├─► derivative artifacts (rewrites, code walkthroughs)
                                                                     └─► SQL: concepts, prerequisites, textbooks, chapters, interactions
@@ -256,7 +256,7 @@ The brief gives no numeric targets. These are hypotheses, not claims.
         ─► study path UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, PyMuPDF, trafilatura, `sentence-transformers`, `faiss-cpu`, SQLite (FTS5), scikit-learn and UMAP (RAPTOR clustering), networkx, Streamlit or Gradio, Pygments, `sympy`, optional Ollama (a small model, verify which one runs well on CPU), optional JAX (CPU).
+Suggested stack: Python 3.11, PyMuPDF, trafilatura, `sentence-transformers`, `qdrant-client`, PostgreSQL, scikit-learn and UMAP (RAPTOR clustering), networkx, Streamlit or Gradio, Pygments, `sympy`, optional Ollama (a small model, verify which one runs well on CPU), optional JAX (CPU).
 
 ## 6. Datasets and models from the brief
 

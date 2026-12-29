@@ -66,7 +66,7 @@ The audience should see these five things:
 | Federal Register     | 30–60 notices/proposed rules relevant to the benchmark facilities                                                                                                                                                                                             | A year or more of EPA rulemaking                                            |
 | State rules          | WV and Ohio air-quality rule excerpts (~50–100 sections)                                                                                                                                                                                                      | WV, OH, PA and KY air, water and waste rules                                |
 | Local                | 2–3 synthetic or real attainment/non-attainment designations and one municipal ordinance                                                                                                                                                                      | City and county codes                                                       |
-| Facilities           | **ECHO** data for WV and Ohio, filtered by NAICS (chemical manufacturing, power generation, steel): **200–300 facilities** in SQLite                                                                                                                          | 500–1,000 facilities                                                        |
+| Facilities           | **ECHO** data for WV and Ohio, filtered by NAICS (chemical manufacturing, power generation, steel): **200–300 facilities** in PostgreSQL                                                                                                                          | 500–1,000 facilities                                                        |
 | Benchmark facilities | **6 facilities** (2 chemical/PVC, 2 coal power, 1 steel, 1 oil and gas), with permits and a hand-built ground-truth checklist                                                                                                                                 | 10 facilities, audited with consultants                                     |
 | Permits              | 6 Title V / NPDES permit documents. Real WVDEP or Ohio EPA PDFs where available, otherwise **synthetic permits** with realistic conditions (including an alternative-monitoring override)                                                                     | All permits for the benchmark set                                           |
 | Violations           | ECHO violation and penalty history for the benchmark facilities                                                                                                                                                                                               | Wider ECHO set for validation                                               |
@@ -80,7 +80,7 @@ Source documents are downloaded by script and cached under `data/`. They are not
 
 - **FR-1** Ingest CFR sections (eCFR / govinfo XML), Federal Register notices and state-rule PDFs/HTML. Preserve the hierarchy (title, part, subpart, section) and citations.
 - **FR-2** Extract a structured record per requirement: requirement text, applicability criteria (e.g. "annual emissions >= 25 tpy"), deadline pattern (e.g. "annually by March 31", "event-triggered"), numeric thresholds and standards, exceptions and variances, reporting format. Extraction is rule-based and regex-first, with an optional LLM pass. Hand-correct the 6 benchmark facilities.
-- **FR-3** Build the SQLite temporal store from the brief:
+- **FR-3** Build the PostgreSQL temporal store from the brief:
   - `regulations(reg_id, title, cfr_section, category, federal_or_state, effective_date, sunset_date, current_version_id)`
   - `regulation_versions(version_id, reg_id, version_number, effective_date, sunset_date, full_text, summary, changes_from_prior, applicability_criteria)`
   - `requirements(requirement_id, version_id, requirement_text, applicability_criteria, deadline_type, deadline_date_pattern, reporting_format)`
@@ -97,8 +97,8 @@ Source documents are downloaded by script and cached under `data/`. They are not
 
 **Indexing**
 
-- **FR-7** BM25 index (SQLite FTS5 or `rank_bm25`) over rule text and citations (e.g. "63.1487", "Part 70").
-- **FR-8** Dense index in FAISS with a CPU-sized model. Compare **two** models: `bge-small-en-v1.5` (384-d) and `e5-small-v2` (384-d). The brief asks for a domain-trained embedding; fine-tuning is out of MVP scope (substitution, flagged).
+- **FR-7** BM25 index (PostgreSQL full-text search or `rank_bm25`) over rule text and citations (e.g. "63.1487", "Part 70").
+- **FR-8** Dense index in Qdrant with a CPU-sized model. Compare **two** models: `bge-small-en-v1.5` (384-d) and `e5-small-v2` (384-d). The brief asks for a domain-trained embedding; fine-tuning is out of MVP scope (substitution, flagged).
 - **FR-9** A reproducible build (`make index`) with fixed seeds. It reports index sizes, build time and RAM.
 
 **Knowledge enrichment**
@@ -134,7 +134,7 @@ Source documents are downloaded by script and cached under `data/`. They are not
 
 **Text-to-SQL and structured bridge**
 
-- **FR-23** Natural-language-to-SQL over the schema in FR-3, using **SQLite-compatible SQL** (the brief's examples use MySQL-style `CURDATE`/`DATEDIFF` and an undefined `NEXT_DATE`. Replace them with a deadline-expansion helper that turns patterns such as "annual by March 31" into the next date). Read-only connection, schema allow-list and SQL validation before execution. Template-based generation is the offline default, optional LLM generation otherwise.
+- **FR-23** Natural-language-to-SQL over the schema in FR-3, using **PostgreSQL-compatible SQL** (the brief's examples use MySQL-style `CURDATE`/`DATEDIFF` and an undefined `NEXT_DATE`. Replace them with a deadline-expansion helper that turns patterns such as "annual by March 31" into the next date). Read-only connection, schema allow-list and SQL validation before execution. Template-based generation is the offline default, optional LLM generation otherwise.
 - **FR-24** At least **3 questions that need both** structured and document retrieval, e.g. query 1 in the vision (SQL for applicability and dates, text for the requirement wording).
 
 **Retrieval Laboratory and UI**
@@ -244,7 +244,7 @@ Source documents are downloaded by script and cached under `data/`. They are not
 ### 4.8 Open items to confirm with the course team
 
 - The brief's **example citations and values** look illustrative: "40 CFR Part 63, Subpart RRR, Section 63.1487" (verify, Subpart RRR is believed to cover secondary aluminium, not PVC), "89 FR 12345" and "ozone 60 ppb effective 2025-01-01" (current federal ozone NAAQS is believed to be 70 ppb; verify). The MVP uses real verifiable changes where possible and labels synthetic fixtures.
-- The brief's SQL examples reference tables and functions not defined in its schema (`nonattainment_areas`, `permit_regulation_links`, `NEXT_DATE`, `req.reg_id`) and are MySQL-flavoured; the MVP adapts them to SQLite.
+- The brief's SQL examples reference tables and functions not defined in its schema (`nonattainment_areas`, `permit_regulation_links`, `NEXT_DATE`, `req.reg_id`) and are MySQL-flavoured; the MVP adapts them to PostgreSQL.
 - The brief's "domain-specific embedding trained on EPA and state regulations" implies fine-tuning. Confirm whether comparing off-the-shelf models is enough.
 - The brief gives 5–10 benchmark facilities but the cross-pillar rule requires 50+ queries. Confirm that several queries per facility satisfies this.
 - Confirm whether synthetic permits and change fixtures are acceptable where real documents are unavailable.
@@ -257,7 +257,7 @@ Source documents are downloaded by script and cached under `data/`. They are not
 ```
  eCFR / Fed. Register / state PDFs / permits / ECHO ─► extract ─► structure (requirements, versions)
          │                                                        │
-         ├─► section chunker ─► FTS5/BM25 + FAISS (bge/e5)        ├─► SQLite temporal store
+         ├─► section chunker ─► PostgreSQL full-text search/BM25 + Qdrant (bge/e5)        ├─► PostgreSQL temporal store
          ├─► graph builder (NetworkX: rule, pollutant, facility,   │     (regulations, versions, requirements,
          │      permit, agency, version; supersedes/references)    │      facilities, permits, violations)
          └─► RAPTOR-lite summaries + artifacts (checklist, timeline, change summary, risk register)
@@ -268,7 +268,7 @@ Source documents are downloaded by script and cached under `data/`. They are not
         ─► response guardrails (DB-verified dates, requirement vs guidance, PII) ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, `lxml`/PyMuPDF, SQLite (FTS5), `sentence-transformers`, `faiss-cpu`, `rank_bm25`, NetworkX, scikit-learn (clustering for RAPTOR-lite), Streamlit or Gradio, `pytest` for temporal tests, optional Ollama, Make for the one-command workflow.
+Suggested stack: Python 3.11, `lxml`/PyMuPDF, PostgreSQL, `sentence-transformers`, `qdrant-client`, `rank_bm25`, NetworkX, scikit-learn (clustering for RAPTOR-lite), Streamlit or Gradio, `pytest` for temporal tests, optional Ollama, Make for the one-command workflow.
 
 ## 6. Datasets and models from the brief
 

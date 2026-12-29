@@ -80,7 +80,7 @@ Data is downloaded and sampled by script and is not committed. Record the dump d
 
 - **FR-1** Stream-parse `Posts.xml` (and optionally `Comments.xml`, `Tags.xml`) from the dump without extracting it fully. Keep the schema from the brief: Posts (`post_id`, `post_type`, `title`, `body`, `owner_user_id`, `creation_date`, `score`, `favorite_count`, `view_count`, `accepted_answer_id`, `tags`, `closed_date`) and Comments (`comment_id`, `post_id`, `user_id`, `text`, `creation_date`, `score`).
 - **FR-2** Stratified sampling by language and year bucket with a fixed seed. Report the realised distribution. Drop questions with score <= 0 and flag closed ones.
-- **FR-3** Load posts and metadata into SQLite (the structured layer): `posts`, `tags`, `chunks`, `dup_links`. Add indexes for filtering on language, date, score and views.
+- **FR-3** Load posts and metadata into PostgreSQL (the structured layer): `posts`, `tags`, `chunks`, `dup_links`. Add indexes for filtering on language, date, score and views.
 - **FR-4** Extract code blocks (`<pre><code>`) separately from prose. Strip HTML but keep code verbatim, including whitespace.
 - **FR-5** Chunking, three strategies selectable by config (needed for Experiment 5):
   - **Coarse:** title + body + accepted (or top-scored) answer = one chunk (500–2000 tokens).
@@ -90,8 +90,8 @@ Data is downloaded and sampled by script and is not committed. Record the dump d
 
 **Indexing**
 
-- **FR-7** Sparse index: SQLite FTS5 (BM25) or `rank_bm25`/Tantivy. The tokenizer must keep identifiers and error strings intact (`TypeError`, `Array.prototype.map`, `enable_if`). Run the BM25 baseline on the raw text so the contrast with dense retrieval is meaningful.
-- **FR-8** Dense index: FAISS (flat or HNSW) with at least **two local embedding models** (Pillar 1 comparison):
+- **FR-7** Sparse index: PostgreSQL full-text search (BM25) or `rank_bm25`/Tantivy. The tokenizer must keep identifiers and error strings intact (`TypeError`, `Array.prototype.map`, `enable_if`). Run the BM25 baseline on the raw text so the contrast with dense retrieval is meaningful.
+- **FR-8** Dense index: Qdrant (flat or HNSW) with at least **two local embedding models** (Pillar 1 comparison):
   - `sentence-transformers/all-MiniLM-L12-v2` (from the brief; 384-d; no native Matryoshka support, so truncated dimensions serve as a control).
   - A Matryoshka-trained local model, e.g. `nomic-embed-text-v1.5` (768-d, truncatable; **substitution for the brief's OpenAI `text-embedding-3-large`, which needs a paid key**; verify model card, prefixes and licence).
   - Optional (not required): OpenAI `text-embedding-3-small/large` if a key is available, to reproduce the brief's setup.
@@ -128,7 +128,7 @@ Data is downloaded and sampled by script and is not committed. Record the dump d
 
 **Structured bridge**
 
-- **FR-23** The SQLite metadata store answers structured questions such as "most upvoted Python answers about pandas merge since 2022", "how many questions are tagged `fastapi`", "newest accepted answer about React hooks". Implement a **template-based NL-to-SQL translator** (slot filling: language/tag, date range, sort key, limit) that produces parameterised, read-only SQL on a fixed schema. No free-form SQL generation. Show the generated SQL in the UI.
+- **FR-23** The PostgreSQL metadata store answers structured questions such as "most upvoted Python answers about pandas merge since 2022", "how many questions are tagged `fastapi`", "newest accepted answer about React hooks". Implement a **template-based NL-to-SQL translator** (slot filling: language/tag, date range, sort key, limit) that produces parameterised, read-only SQL on a fixed schema. No free-form SQL generation. Show the generated SQL in the UI.
 - **FR-24** At least one demo query needs **both** paths: SQL filters candidates (language, date, minimum score) and hybrid retrieval ranks them.
 
 **Retrieval Laboratory and UI**
@@ -209,7 +209,7 @@ A 2-minute backup screen recording is part of the deliverable.
 - Code-aware chunking at three granularities, with measured evidence (Experiment 5).
 - At least two embedding models compared (e.g. `all-MiniLM-L12-v2` or `paraphrase-multilingual-MiniLM-L12-v2` vs. OpenAI `text-embedding-3-large`/`small`), plus a Matryoshka sweep at 256/512/1024/1536 on a 500,000 Q&A stratified subset, extrapolated to 23M.
 - Hybrid BM25 + dense (RRF) + cross-encoder; the brief suggests training or fine-tuning the cross-encoder on voting behaviour.
-- Vector store options from the brief: Weaviate (self-hosted), Pinecone (paid beyond 1M vectors), Elasticsearch + BM25, PostgreSQL + pgvector (good for SQL + semantic hybrid queries).
+- Vector store options from the brief: Weaviate (self-hosted), Pinecone (paid beyond 1M vectors), Elasticsearch + BM25, PostgreSQL + Qdrant (good for SQL + semantic hybrid queries).
 
 ### 4.3 Knowledge enrichment (Pillar 2)
 
@@ -223,7 +223,7 @@ A 2-minute backup screen recording is part of the deliverable.
 
 ### 4.5 Structured bridge (Pillar 4)
 
-- Metadata store in SQLite or PostgreSQL (+ pgvector). The brief excludes Text2SQL; the five-pillar rule requires a router and a structured query interface. See open item 2.
+- Metadata store in PostgreSQL (+ Qdrant). The brief excludes Text2SQL; the five-pillar rule requires a router and a structured query interface. See open item 2.
 
 ### 4.6 Evaluation (Pillar 5)
 
@@ -253,11 +253,11 @@ A 2-minute backup screen recording is part of the deliverable.
 ## 5. Suggested architecture
 
 ```
- SO dump (Posts.xml) ─► stream parse ─► sample (stratified) ─► SQLite metadata store
+ SO dump (Posts.xml) ─► stream parse ─► sample (stratified) ─► PostgreSQL metadata store
         │                                                           │
         ├─► chunker (coarse | fine | hybrid; code blocks separate) ─┤
         │                                                           ▼
-        │                          FTS5/BM25 index     FAISS (MiniLM-L12, Matryoshka model)
+        │                          PostgreSQL full-text search/BM25 index     Qdrant (MiniLM-L12, Matryoshka model)
  query ─► request guardrail (injection, off-topic, secret redaction)
        ─► router (error | conceptual | version | howto-code | structured | mixed)
        ─► query transform (error normalisation, version intent, optional HyDE)
@@ -268,7 +268,7 @@ A 2-minute backup screen recording is part of the deliverable.
        ─► response guardrail (verbatim code, citations, attribution) ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, `lxml`/`xml.etree` streaming parser, SQLite (FTS5), `sentence-transformers`, `faiss-cpu`, `rank_bm25` (fallback), `cross-encoder/ms-marco-MiniLM-L-12-v2`, Streamlit or Gradio, optional Ollama, `pytest`, `make`. Full-scale options: Weaviate, Elasticsearch, PostgreSQL + pgvector.
+Suggested stack: Python 3.11, `lxml`/`xml.etree` streaming parser, PostgreSQL, `sentence-transformers`, `qdrant-client`, `rank_bm25` (fallback), `cross-encoder/ms-marco-MiniLM-L-12-v2`, Streamlit or Gradio, optional Ollama, `pytest`, `make`. Full-scale options: Weaviate, Elasticsearch, PostgreSQL + Qdrant.
 
 ## 6. Datasets and models (from the brief)
 
@@ -276,8 +276,8 @@ Suggested stack: Python 3.11, `lxml`/`xml.etree` streaming parser, SQLite (FTS5)
 - Recommended full subset: score > 0, 2011 onward (~10M questions, ~20M answers).
 - Embeddings: OpenAI `text-embedding-3-large` (Matryoshka; recommended for quality, paid) and `text-embedding-3-small` (cheaper); open-source `sentence-transformers/all-MiniLM-L12-v2`, `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
 - Re-ranker: `cross-encoder/ms-marco-MiniLM-L-12-v2` (HuggingFace Hub, free).
-- Retrieval stores: Pinecone, Weaviate, Elasticsearch + BM25, PostgreSQL + pgvector.
-- **MVP substitutions (not in the brief):** a local Matryoshka-capable embedding model (e.g. `nomic-embed-text-v1.5`; verify) instead of OpenAI embeddings; optional L-6 cross-encoder for latency; FAISS + SQLite FTS5 instead of a managed store; Ollama for the optional LLM.
+- Retrieval stores: Pinecone, Weaviate, Elasticsearch + BM25, PostgreSQL + Qdrant.
+- **MVP substitutions (not in the brief):** a local Matryoshka-capable embedding model (e.g. `nomic-embed-text-v1.5`; verify) instead of OpenAI embeddings; optional L-6 cross-encoder for latency; Qdrant + PostgreSQL full-text search instead of a managed store; Ollama for the optional LLM.
 
 ## 7. Risks and mitigations
 

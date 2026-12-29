@@ -68,9 +68,9 @@ A 5–10 minute live demo on a **single laptop (CPU only, 16 GB RAM, no GPU, no 
 | Service bulletins       | **60 SBs** (synthetic, modelled on real SB structure, which the brief allows), with revisions (A/B/C) and ~10 supersession chains                                                          | 50–100 scraped or synthetic SBs                                                  |
 | Airworthiness dirs.     | **40 ADs** (FAA AD data if downloadable, else synthetic). Fields: AD number, issue date, applicability, compliance requirement                                                             | ~150 ADs for the 737-800 (FAA AD search, CSV; verify the current FAA source)     |
 | Fleet and compliance    | 24 tail numbers (e.g. N123SW) with serial numbers, plus a compliance matrix (AD/SB x tail, status, date)                                                                                   | Same                                                                             |
-| Maintenance task cards  | **30 synthetic MTCs** in SQLite (system, hours, tools, parts, AMM reference)                                                                                                               | 100 synthetic MTCs (A-check, C-check, overhaul)                                  |
-| Squawks and work orders | **2,000 synthetic squawks** (SQLite, schema from the brief), 2 years, realistic wording, with a ground-truth link to AMM and SB                                                            | 5,000 synthetic squawks (200,000 historical records in the narrative)            |
-| Sensor / HUMS data      | **3 aircraft x ~100 flights x ~8 metrics** (synthetic time series), with ~30 injected anomalies. The lookup works on a **precomputed anomaly-event table** (SQLite or Parquet)             | 12 aircraft, 1,000+ metrics, anomaly signatures (Parquet or TimescaleDB)         |
+| Maintenance task cards  | **30 synthetic MTCs** in PostgreSQL (system, hours, tools, parts, AMM reference)                                                                                                               | 100 synthetic MTCs (A-check, C-check, overhaul)                                  |
+| Squawks and work orders | **2,000 synthetic squawks** (PostgreSQL, schema from the brief), 2 years, realistic wording, with a ground-truth link to AMM and SB                                                            | 5,000 synthetic squawks (200,000 historical records in the narrative)            |
+| Sensor / HUMS data      | **3 aircraft x ~100 flights x ~8 metrics** (synthetic time series), with ~30 injected anomalies. The lookup works on a **precomputed anomaly-event table** (PostgreSQL or Parquet)             | 12 aircraft, 1,000+ metrics, anomaly signatures (Parquet or TimescaleDB)         |
 | Test set                | **40 labelled queries** (stretch 50), split by query type                                                                                                                                  | 50+ held-out queries plus 20+ human-rated end-to-end queries                     |
 
 All data is produced by a **seeded generator** (`make setup`). Synthetic data must carry a visible "synthetic" label in the UI. Public downloads (e.g. FAA ADs) are scripted and not committed. Verify licences and site terms.
@@ -82,12 +82,12 @@ All data is produced by a **seeded generator** (`make setup`). Synthetic data mu
 - **FR-1** Ingest AMM, SB and AD text (PDF via PyMuPDF/pypdf, or generated markdown/JSON), SQL tables and sensor events. Preserve section numbers, hierarchy and tables.
 - **FR-2** Chunk **AMM at the section level** (e.g. "32-11-00 Landing Gear System Overview"), keeping parent chapter and system context. Chunk **SBs at the procedure-step level**. Chunk **work orders by task code and resolution** (brief).
 - **FR-3** Chunk metadata: `doc_type` (AMM | SB | AD | WO | MTC), `doc_id`, `section`, `pub_date`, `revision`, `status` (current | superseded), `superseded_by`, `applicability` (tail or serial range), `ata_chapter`, `page`.
-- **FR-4** Build the SQLite database: `squawks` (schema from the brief), `mtcs`, `fleet`, `compliance`, `sensor_anomalies`.
+- **FR-4** Build the PostgreSQL database: `squawks` (schema from the brief), `mtcs`, `fleet`, `compliance`, `sensor_anomalies`.
 
 **Indexing**
 
-- **FR-5** BM25 index (SQLite FTS5 or `rank_bm25`) per corpus: AMM, SB, AD, work orders. Exact tokens such as AD/SB numbers and fault codes must match.
-- **FR-6** Dense index (FAISS or `hnswlib`) per corpus using a **small local embedding model**: `bge-small-en-v1.5` and `all-MiniLM-L6-v2` or `e5-small-v2`, compared (the brief's `text-embedding-3-large` is a paid API and is optional only; see 6).
+- **FR-5** BM25 index (PostgreSQL full-text search or `rank_bm25`) per corpus: AMM, SB, AD, work orders. Exact tokens such as AD/SB numbers and fault codes must match.
+- **FR-6** Dense index (Qdrant or `hnswlib`) per corpus using a **small local embedding model**: `bge-small-en-v1.5` and `all-MiniLM-L6-v2` or `e5-small-v2`, compared (the brief's `text-embedding-3-large` is a paid API and is optional only; see 6).
 - **FR-7** Optional domain adaptation: fine-tune the small model on **~1,000 synthetic (squawk, AMM section, SB) triples** (brief proposes 10,000 triples with a fine-tuned embedding). Hold out the test-set links to avoid leakage.
 
 **Knowledge enrichment**
@@ -241,11 +241,11 @@ All data is produced by a **seeded generator** (`make setup`). Synthetic data mu
 ## 5. Suggested architecture
 
 ```
- AMM / SB / AD text ─► section & step chunker ─► chunk store (SQLite + FTS5) ─┬─► BM25 per corpus
+ AMM / SB / AD text ─► section & step chunker ─► chunk store (PostgreSQL full-text search) ─┬─► BM25 per corpus
  Work orders ─► task-code chunker ─────────────────────────────────────────────┤
- AMM ─► RAPTOR-lite (leaf ─► system ─► chapter summaries) ────────────────────┼─► FAISS per corpus
+ AMM ─► RAPTOR-lite (leaf ─► system ─► chapter summaries) ────────────────────┼─► Qdrant per corpus
  SB ─► derivative SB cards (fleet applicability, supersession) ───────────────┘
- Squawks / MTCs / fleet / compliance / sensor anomalies ─► SQLite (read-only for the query path)
+ Squawks / MTCs / fleet / compliance / sensor anomalies ─► PostgreSQL (read-only for the query path)
 
  query ─► request guardrail ─► query transform (system, 3 variants, thesaurus)
        ─► semantic cache ─(hit)─► dossier
@@ -255,7 +255,7 @@ All data is produced by a **seeded generator** (`make setup`). Synthetic data mu
               ─► dossier builder (extractive, cited) ─► response guardrails ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, PyMuPDF, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or SQLite FTS5, SQLite plus `sqlglot` (SQL validation), pandas/Parquet, scikit-learn (clustering), Streamlit or Gradio, optional Ollama, `make`.
+Suggested stack: Python 3.11, PyMuPDF, `sentence-transformers`, `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, PostgreSQL plus `sqlglot` (SQL validation), pandas/Parquet, scikit-learn (clustering), Streamlit or Gradio, optional Ollama, `make`.
 
 ## 6. Datasets and models from the brief
 

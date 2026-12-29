@@ -58,7 +58,7 @@ A 5–10 minute live demo on **one laptop (CPU only, 16 GB RAM, no GPU, no paid 
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | Patent documents  | **~2,000 US documents** (granted patents plus ~300 published applications) filtered from USPTO bulk data by CPC/IPC class (C12N15/xx, C12N9/22 and related) and CRISPR / base-editing terms, plus **~200 EP/WO documents** so jurisdiction ranking is demonstrable | USPTO + EPO + WIPO, > 2,000 CRISPR patents (13M US / 9M EP in the source databases) |
 | Chunks            | ~30–40k (claims, description subsections, abstract), index < 1 GB on disk                                                                                                                                                                                          | Full corpus                                                                         |
-| Citation graph    | Backward and forward citations **within the subset**, stored in SQLite, with a note that out-of-subset citations are truncated                                                                                                                                     | Full citation network                                                               |
+| Citation graph    | Backward and forward citations **within the subset**, stored in PostgreSQL, with a note that out-of-subset citations are truncated                                                                                                                                     | Full citation network                                                               |
 | Family data       | Jurisdiction and family id where available from the source; otherwise jurisdiction from the publication-number prefix (US/EP/WO/KR). Verify the source                                                                                                             | WIPO/INPADOC family data                                                            |
 | Fine-tuning pairs | **500–1,500 weak-label pairs** derived from citations and CPC overlap (related) and random same-domain negatives (unrelated). Substitute for the brief's 5,000+ expert-labeled pairs                                                                               | 5,000–10,000 expert-labeled pairs                                                   |
 | Golden set        | **50 queries**: 30 prior-art-recall inventions, 10 metadata/SQL, 5 citation, 5 mixed (see 3.4)                                                                                                                                                                     | 30 inventions with expert-established prior art + 50+ held-out                      |
@@ -71,7 +71,7 @@ Documents are downloaded by script and not committed (check terms of each source
 **Ingestion and chunking**
 
 - **FR-1** Download and parse USPTO XML (and the small EP/WO set) into records: full text (abstract, claims, description), metadata (filing, priority, grant dates, IPC/CPC, assignee, inventors), citations. Idempotent, resumable, one command.
-- **FR-2** Build the SQLite schema from the brief: `patents(id, title, filing_date, grant_date, assignee, ipc_code, abstract)`, `inventors(patent_id, inventor_name)`, `citations(source_patent_id, cited_patent_id, citation_date)`, `claims(patent_id, claim_number, claim_text, is_independent)`. Add `jurisdiction`, `status` (granted | application), `family_id`, and `priority_date`.
+- **FR-2** Build the PostgreSQL schema from the brief: `patents(id, title, filing_date, grant_date, assignee, ipc_code, abstract)`, `inventors(patent_id, inventor_name)`, `citations(source_patent_id, cited_patent_id, citation_date)`, `claims(patent_id, claim_number, claim_text, is_independent)`. Add `jurisdiction`, `status` (granted | application), `family_id`, and `priority_date`.
 - **FR-3** Claim-aware chunking (not token windows):
   - each **independent claim** is a single chunk,
   - **dependent claims** are paired with their independent claim,
@@ -81,10 +81,10 @@ Documents are downloaded by script and not committed (check terms of each source
 
 **Indexing**
 
-- **FR-5** Sparse index: BM25 (e.g. `rank_bm25` or SQLite FTS5) over all chunks, with a patent-aware tokenizer that preserves terms such as "CDK4", "pegRNA", "C12N15".
-- **FR-6** Dense index: FAISS with a small CPU-friendly model. Compare at least two (pillar rule), e.g. `bge-small-en-v1.5` vs `e5-small-v2`, optionally a patent-specific model (verify availability, e.g. PatentSBERTa). General-purpose models are used because the brief's domain-tuned model is not available offline.
+- **FR-5** Sparse index: BM25 (e.g. `rank_bm25` or PostgreSQL full-text search) over all chunks, with a patent-aware tokenizer that preserves terms such as "CDK4", "pegRNA", "C12N15".
+- **FR-6** Dense index: Qdrant with a small CPU-friendly model. Compare at least two (pillar rule), e.g. `bge-small-en-v1.5` vs `e5-small-v2`, optionally a patent-specific model (verify availability, e.g. PatentSBERTa). General-purpose models are used because the brief's domain-tuned model is not available offline.
 - **FR-7** **Light domain fine-tuning** of the best small model on the weak-label pairs (contrastive loss, CPU, time-boxed to ~15 minutes) and a comparison with the untuned model. If time is short, ship a pre-trained checkpoint and report the numbers.
-- **FR-8** Citation graph: stored as SQLite edges, with in-subset in-degree as the "citation authority" signal.
+- **FR-8** Citation graph: stored as PostgreSQL edges, with in-subset in-degree as the "citation authority" signal.
 
 **Retrieval pipeline (cascade)**
 
@@ -237,9 +237,9 @@ Documents are downloaded by script and not committed (check terms of each source
 ## 5. Suggested architecture
 
 ```
- USPTO XML / EP,WO set ─► parse ─► claim-aware chunker ─► chunk store (SQLite + FTS5/BM25)
+ USPTO XML / EP,WO set ─► parse ─► claim-aware chunker ─► chunk store (PostgreSQL full-text search/BM25)
                                          │                      │
-                                         ├─► FAISS (bge/e5-small, fine-tuned)
+                                         ├─► Qdrant (bge/e5-small, fine-tuned)
                                          ├─► claim-summary index (LLM or extractive)
                                          └─► metadata DB (patents, claims, inventors, citations)
  query ─► request guardrail ─► query transform (elements + synonyms) ─► router (docs | SQL | both)
@@ -248,7 +248,7 @@ Documents are downloaded by script and not committed (check terms of each source
         ─► novelty table + cited answer ─► response guardrail ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, `lxml`, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or SQLite FTS5, SQLite (recursive CTEs), `sqlglot` or an allow-list for SQL validation, Streamlit or Gradio, optional Ollama (3B-class model), `ragas`-style or NLI faithfulness checks.
+Suggested stack: Python 3.11, `lxml`, `sentence-transformers`, `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, PostgreSQL (recursive CTEs), `sqlglot` or an allow-list for SQL validation, Streamlit or Gradio, optional Ollama (3B-class model), `ragas`-style or NLI faithfulness checks.
 
 ## 6. Datasets and models from the brief
 

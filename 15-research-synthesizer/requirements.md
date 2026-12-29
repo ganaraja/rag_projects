@@ -67,7 +67,7 @@ The core path needs no paid service. A local LLM (Ollama) or a cheap API improve
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Papers             | **~2,000 PubMed abstracts** (title, abstract, authors, affiliations, journal, date, MeSH, publication types) from one NSCLC immunotherapy search, fetched by script via NCBI E-utilities (biopython `Entrez`) | 5,000+ abstracts (brief), 2,000–10,000 per question              |
 | Full texts         | **~50 open-access full texts** (PubMed Central OA subset or Unpaywall) for the full-text screening demo                                                                                                       | 200–500 full texts (brief)                                       |
-| Structured data    | SQLite `papers` table filled from PubMed metadata plus extracted fields (design, N, drug, outcome, HR)                                                                                                        | Same, larger, plus RxNorm / DrugBank mapping (brief)             |
+| Structured data    | PostgreSQL `papers` table filled from PubMed metadata plus extracted fields (design, N, drug, outcome, HR)                                                                                                        | Same, larger, plus RxNorm / DrugBank mapping (brief)             |
 | Gold screening set | **300 abstracts labelled include / exclude by two team members** with a disagreement log, stratified to contain ~60 includes. **Substitution, not in the brief.**                                             | Larger gold set, or a public screening benchmark (see section 6) |
 | Graph              | Papers, drugs, authors, institutions, journals, methods, topics. Edges built from metadata and rule-based NER. Citation edges from open citation data only where available                                    | Full author-topic-method-citation graph (brief)                  |
 | Summaries          | Paper-level for all included papers, ~8 topic clusters, outcome-level for OS, PFS, response rate and AE                                                                                                       | Same over the full corpus, plus full-text sections               |
@@ -83,7 +83,7 @@ The search string, retrieval date and PMIDs are saved in a manifest, and the raw
 - **FR-2** Optional full-text step: for papers with a DOI, try Unpaywall (`email` parameter required) or PMC OA. Papers without full text are flagged "full text not available" for human review, as in the brief.
 - **FR-3** Extract study entities per paper: study design (RCT, cohort, case-control, case series; from publication types and MeSH, with rules or an LLM fallback), population, intervention (drug dictionary with brand names: pembrolizumab/Keytruda, atezolizumab/Tecentriq, durvalumab/Imfinzi, avelumab/Bavencio), outcomes (OS, PFS, response rate, adverse events), authors and affiliations.
 - **FR-4** Map drug names to a normalized id. RxNorm or DrugBank is the brief's choice. **MVP substitution:** a hand-built synonym table for ~20 oncology drugs (flagged).
-- **FR-5** Create the SQLite `papers` table: `pmid`, `title`, `year`, `journal`, `design`, `n_patients`, `drugs`, `outcomes`, `mesh_terms`, `screen_decision`, `screen_scores`. Extracted numeric fields keep a pointer to the source sentence.
+- **FR-5** Create the PostgreSQL `papers` table: `pmid`, `title`, `year`, `journal`, `design`, `n_patients`, `drugs`, `outcomes`, `mesh_terms`, `screen_decision`, `screen_scores`. Extracted numeric fields keep a pointer to the source sentence.
 
 **Chunking**
 
@@ -92,11 +92,11 @@ The search string, retrieval date and PMIDs are saved in a manifest, and the raw
 
 **Indexing**
 
-- **FR-8** BM25 (`rank_bm25` or SQLite FTS5) over chunks and over title+abstract.
-- **FR-9** Dense index (FAISS CPU) with a small local embedding model. Compare **two**: a general model (`bge-small-en-v1.5` or `e5-small`) and a biomedical one (e.g. `ncbi/MedCPT-Query-Encoder` or `pritamdeka/S-PubMedBert-MS-MARCO`). **Model choices are not in the brief; verify availability and licence.**
+- **FR-8** BM25 (`rank_bm25` or PostgreSQL full-text search) over chunks and over title+abstract.
+- **FR-9** Dense index (Qdrant) with a small local embedding model. Compare **two**: a general model (`bge-small-en-v1.5` or `e5-small`) and a biomedical one (e.g. `ncbi/MedCPT-Query-Encoder` or `pritamdeka/S-PubMedBert-MS-MARCO`). **Model choices are not in the brief; verify availability and licence.**
 - **FR-10** A graph store built with `networkx` (in memory, pickled to disk). Edge types from the brief: `cites`, `studies-intervention`, `uses-method`, `authored-by`, `affiliated-with`. Node types: paper (PMID), author, institution, drug, journal, method, topic.
 - **FR-11** Method nodes from a rule-based dictionary (Kaplan–Meier, Cox regression, meta-analysis, log-rank, ...). Topic nodes from embedding clustering (k-means or HDBSCAN; ~8 clusters). LDA is the brief's alternative.
-- **FR-12** RAPTOR-style summary tree stored in SQLite with `paper_id`, `level` (paper | topic | outcome), `depth`, `text`, `created_at`, as the brief specifies:
+- **FR-12** RAPTOR-style summary tree stored in PostgreSQL with `paper_id`, `level` (paper | topic | outcome), `depth`, `text`, `created_at`, as the brief specifies:
   - paper level: 100–200 words (population, intervention, outcome, key finding),
   - topic-cluster level: converging conclusions across the cluster,
   - outcome level: aggregate of all OS results, all AE results, etc.
@@ -238,9 +238,9 @@ The search string, retrieval date and PMIDs are saved in a manifest, and the raw
 ## 5. Suggested architecture
 
 ```
- PubMed (E-utilities) ─► metadata + abstracts ─► section-aware chunker ─► chunk store (SQLite + FTS5/BM25)
- Unpaywall / PMC OA ──► full text ────────────┘          │                 ├─► FAISS (2 embedding models)
-                                                         │                 └─► papers table (SQLite, structured)
+ PubMed (E-utilities) ─► metadata + abstracts ─► section-aware chunker ─► chunk store (PostgreSQL full-text search/BM25)
+ Unpaywall / PMC OA ──► full text ────────────┘          │                 ├─► Qdrant (2 embedding models)
+                                                         │                 └─► papers table (PostgreSQL, structured)
                         entity extraction (design, drugs, outcomes, authors, methods)
                                 │                                          │
                                 ├─► graph (networkx: paper/author/drug/method/topic/institution)
@@ -254,7 +254,7 @@ The search string, retrieval date and PMIDs are saved in a manifest, and the raw
           ─► citation + numeric check, NLI faithfulness, abstain ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, biopython, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or SQLite FTS5, `networkx`, scikit-learn (clustering), SQLite, Streamlit or Gradio, optional Ollama (small instruct model) or a cheap API with a local cache.
+Suggested stack: Python 3.11, biopython, `sentence-transformers`, `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, `networkx`, scikit-learn (clustering), PostgreSQL, Streamlit or Gradio, optional Ollama (small instruct model) or a cheap API with a local cache.
 
 ## 6. Datasets and models from the brief
 
@@ -271,7 +271,7 @@ Not in the brief (suggested substitutions, all to verify):
 - Public screening benchmarks for gold labels, e.g. the SYNERGY dataset or the Cohen drug-review sets, if team labelling is too slow.
 - Embeddings: `bge-small-en-v1.5`, `e5-small`, `MedCPT`, `S-PubMedBert`. Re-rankers: `ms-marco-MiniLM-L-6-v2`, `bge-reranker-base`.
 - Europe PMC or OpenCitations for citation edges.
-- Libraries: FAISS, networkx, SQLite, Ollama.
+- Libraries: Qdrant, networkx, PostgreSQL, Ollama.
 
 ## 7. Risks and mitigations
 

@@ -58,7 +58,7 @@ A 5–10 minute live demo that runs on **a single laptop (CPU only, 16 GB RAM, n
 
 | Item                   | MVP (concrete sizes)                                                                                                                                                                                                                                                                    | Full capstone                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| FAERS                  | 2–4 quarterly ASCII/CSV extracts, **filtered to ~8 drugs** and ~5 AE groups. Target **15,000–30,000 cases** (verify), stored in SQLite (< 300 MB)                                                                                                                                       | Full FAERS (13M+ reports)                          |
+| FAERS                  | 2–4 quarterly ASCII/CSV extracts, **filtered to ~8 drugs** and ~5 AE groups. Target **15,000–30,000 cases** (verify), stored in PostgreSQL (< 300 MB)                                                                                                                                       | Full FAERS (13M+ reports)                          |
 | Case narratives        | **1,000 synthetic narratives** (as the brief prescribes) with planted signals, confounders and dechallenge patterns; 100 annotated for temporal extraction. Public FAERS extracts **may lack free-text narratives** (verify), so real cases are rendered to text from structured fields | Real narratives via partner access (de-identified) |
 | EudraVigilance         | Optional: a handful of public line listings if easily available (verify what is public)                                                                                                                                                                                                 | Full public dumps                                  |
 | Literature             | **2,000–4,000 PubMed abstracts** for the MVP drugs and AEs, downloaded by script through E-utilities (respect rate limits)                                                                                                                                                              | Large PubMed subset plus ClinicalTrials.gov        |
@@ -82,8 +82,8 @@ Source data is downloaded by script, not committed. A `make data-lite` target bu
 
 **Indexing**
 
-- **FR-6** BM25 over extracted AE terms and narratives (SQLite FTS5 or `rank_bm25`).
-- **FR-7** Dense index (FAISS CPU) with a small local embedding model (for example `bge-small-en-v1.5` or `e5-small`). **Compare at least two models** (pillar rule); an optional biomedical model such as a PubMedBERT-based one is a stretch. The brief mentions embeddings "trained on pharmacovigilance corpus": training one is out of MVP scope (**open item**).
+- **FR-6** BM25 over extracted AE terms and narratives (PostgreSQL full-text search or `rank_bm25`).
+- **FR-7** Dense index (Qdrant) with a small local embedding model (for example `bge-small-en-v1.5` or `e5-small`). **Compare at least two models** (pillar rule); an optional biomedical model such as a PubMedBERT-based one is a stretch. The brief mentions embeddings "trained on pharmacovigilance corpus": training one is out of MVP scope (**open item**).
 - **FR-8** Structured filters on drug (exact or synonym), AE term, date range and reporter quality, applied as SQL pre-filters before dense search.
 - **FR-9** Index size, build time and RAM are reported and checked at build time (target < 2 GB on disk, < 8 GB RAM at query time).
 
@@ -119,7 +119,7 @@ Source data is downloaded by script, not committed. A `make data-lite` target bu
 
 **Structured bridge (Pillar 4)**
 
-- **FR-27** Text-to-SQL over the three-table schema (and `drugs`), **read-only, schema-constrained**, with the SQL shown to the user. MVP can use templates and slot filling for common signal questions, with an optional local LLM for free-form questions. Note that the brief's example SQL mixes `AND`/`OR` without parentheses and uses `INTERVAL` syntax; the implementation must parenthesise conditions and use SQLite date functions.
+- **FR-27** Text-to-SQL over the three-table schema (and `drugs`), **read-only, schema-constrained**, with the SQL shown to the user. MVP can use templates and slot filling for common signal questions, with an optional local LLM for free-form questions. Note that the brief's example SQL mixes `AND`/`OR` without parentheses and uses `INTERVAL` syntax; the implementation must parenthesise conditions and use PostgreSQL date functions.
 - **FR-28** Router: classify each query as case/literature retrieval, SQL, mechanistic lookup, or combined. Report **routing accuracy** on the test set. At least one demo question needs both SQL counts and narrative or literature evidence (for example the full signal question in section 1).
 - **FR-29** SQL results are validated: row limits, no write statements, and an "explain" view mapping the user's phrases to columns.
 
@@ -225,7 +225,7 @@ Source data is downloaded by script, not committed. A `make data-lite` target bu
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Naranjo bands                        | The brief says ">9 = probable, 5–8 = possible"; the usual Naranjo bands are different (verify). Use the standard bands or the brief's, and document the choice                                 |
 | Narratives in public FAERS           | Public FAERS extracts may not include free-text narratives (verify). Brief assumes 13M narratives; MVP relies on synthetic narratives and text rendered from structured fields                 |
-| Text-to-SQL example                  | The brief's SQL mixes `AND`/`OR` without parentheses and uses non-SQLite date syntax; treat it as illustrative                                                                                 |
+| Text-to-SQL example                  | The brief's SQL mixes `AND`/`OR` without parentheses and uses non-PostgreSQL date syntax; treat it as illustrative                                                                                 |
 | Genotype example                     | The brief calls CYP2D6 `*1/*1` "ultra-rapid"; `*1/*1` is usually a normal-metabolizer genotype (verify). Do not reuse the example without checking                                             |
 | Rosiglitazone timeline               | Brief gives a 2003 trial pause; verify dates and the sequence of regulatory actions before quoting                                                                                             |
 | DrugBank and PharmGKB licences       | The brief says DrugBank is CC0; I believe only part of it is, and full XML is under a licence (verify). PharmGKB may now be branded ClinPGx (verify). Substitute FDA/DailyMed labels if needed |
@@ -240,8 +240,8 @@ Source data is downloaded by script, not committed. A `make data-lite` target bu
 ## 5. Suggested architecture
 
 ```
- FAERS extracts ─► quality score ─► SQLite (case_reports, case_drugs, case_outcomes, drugs)
- PubMed / PharmGKB / labels ─► chunker ─► chunk store (SQLite FTS5) ─► FAISS (small embeddings)
+ FAERS extracts ─► quality score ─► PostgreSQL (case_reports, case_drugs, case_outcomes, drugs)
+ PubMed / PharmGKB / labels ─► chunker ─► chunk store (PostgreSQL full-text search) ─► Qdrant (small embeddings)
  cases ─► embeddings ─► clusters ─► cluster + signal summaries (RAPTOR-lite)
  all sources ─► entity/relation build ─► NetworkX graph (GraphRAG-lite)
 
@@ -251,7 +251,7 @@ Source data is downloaded by script, not committed. A `make data-lite` target bu
        ─► signal report (templated, optional LLM polish) ─► regulatory-language linter ─► citation check ─► UI
 ```
 
-Suggested stack: Python 3.11, pandas, SQLite (FTS5), `sentence-transformers`, `faiss-cpu`, `rank_bm25`, `networkx`, scikit-learn (clustering), `dateparser`, Streamlit or Gradio, optional Ollama. Makefile for the setup/index/demo/eval commands.
+Suggested stack: Python 3.11, pandas, PostgreSQL, `sentence-transformers`, `qdrant-client`, `rank_bm25`, `networkx`, scikit-learn (clustering), `dateparser`, Streamlit or Gradio, optional Ollama. Makefile for the setup/index/demo/eval commands.
 
 ## 6. Datasets and models from the brief
 

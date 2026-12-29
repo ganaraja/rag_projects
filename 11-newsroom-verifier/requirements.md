@@ -80,13 +80,13 @@ Without an LLM the system still works: a rule-based decomposer and templated ver
 | Synthetic claims    | **100 synthetic claims** with ground truth computed from the vote DB (brief: 500)                                                                                                                                                               | 500 synthetic claims                                                     |
 | Test set            | **50 claims** (40 synthetic from DB truth, 10 hand-written ambiguous or adversarial)                                                                                                                                                            | 100 claims with published fact-check verdicts, plus 50+ retrieval claims |
 
-Source data is downloaded by script, not committed. A **frozen snapshot** (SQLite file plus index) is built once so the demo does not depend on live APIs. Check API terms and licences (Congress.gov API key is free via api.data.gov; PolitiFact scraping needs permission per the brief). Record the data pull date.
+Source data is downloaded by script, not committed. A **frozen snapshot** (PostgreSQL file plus index) is built once so the demo does not depend on live APIs. Check API terms and licences (Congress.gov API key is free via api.data.gov; PolitiFact scraping needs permission per the brief). Record the data pull date.
 
 ### 3.3 MVP functional requirements
 
 **Ingestion and chunking**
 
-- **FR-1** Fetch bills, members and roll-call votes from Congress.gov API and/or GovTrack bulk data, and Senate votes if needed (Section 6). Normalise to SQLite and JSONL. Record the pull date and source per row.
+- **FR-1** Fetch bills, members and roll-call votes from Congress.gov API and/or GovTrack bulk data, and Senate votes if needed (Section 6). Normalise to PostgreSQL and JSONL. Record the pull date and source per row.
 - **FR-2** Build the relational schema from the brief: `bills(bill_id, title, sponsor_id, introduction_date, passage_status, crs_topics)`, `votes(vote_id, politician_id, bill_id, vote, vote_date)`, `vote_descriptions(vote_id, roll_call_number, vote_title, amendment_details)`. Add the tables the brief's queries imply but do not define: `politicians(id, name, party, state, tenure_start, tenure_end, chamber)`. Add a `categories` table with `basis` (official CRS | inferred) so provenance is kept.
 - **FR-3** Vote values are stored as `Yes | No | Abstain | Present | Not Voting`. The brief lists both "Not Present" and "Present". **Absence of a row is never treated as a vote** (see FR-20).
 - **FR-4** Chunk bill text by **legislative structure** (title, section, subsection), not by fixed token windows. Each chunk keeps the bill id, section path and enactment status. Bill summaries and metadata form one chunk per bill.
@@ -95,9 +95,9 @@ Source data is downloaded by script, not committed. A **frozen snapshot** (SQLit
 
 **Indexing**
 
-- **FR-7** BM25 index (SQLite FTS5 or `rank_bm25`) over bill chunks and statements.
-- **FR-8** Dense index (FAISS CPU) using a small local model (`bge-small-en-v1.5` or `e5-small`, CPU). A second model (e.g. `all-MiniLM-L6-v2`) is compared as required by the pillar rules. Embeddings are cached on disk.
-- **FR-9** Knowledge graph (GraphRAG, MVP form) built in NetworkX or SQLite from the structured data and a small set of extracted statements:
+- **FR-7** BM25 index (PostgreSQL full-text search or `rank_bm25`) over bill chunks and statements.
+- **FR-8** Dense index (Qdrant) using a small local model (`bge-small-en-v1.5` or `e5-small`, CPU). A second model (e.g. `all-MiniLM-L6-v2`) is compared as required by the pillar rules. Embeddings are cached on disk.
+- **FR-9** Knowledge graph (GraphRAG, MVP form) built in NetworkX or PostgreSQL from the structured data and a small set of extracted statements:
   - Nodes: Politician, Bill, Vote, Claim, Evidence.
   - Edges: `PoliticianMakesStatement`, `StatementClaimsBill`, `PoliticianVotesOnBill`, `BillCategorizedAs`, `EvidenceSupports` / `EvidenceContradicts`.
   - Vote and bill edges are built **deterministically from the DB**. Only statement-to-bill links use extraction (regex plus dense match, optional LLM). Report extraction precision on a 50-edge sample.
@@ -269,11 +269,11 @@ The brief does not state expected findings. Hypotheses to test:
 ## 5. Suggested architecture
 
 ```
- Congress.gov / GovTrack / Senate votes ─► ingest ─► SQLite: politicians, bills, votes,
+ Congress.gov / GovTrack / Senate votes ─► ingest ─► PostgreSQL: politicians, bills, votes,
                                                       vote_descriptions, categories
- bill text ─► structure-aware chunker ─► chunk store (FTS5) + FAISS (small embeddings)
+ bill text ─► structure-aware chunker ─► chunk store (PostgreSQL full-text search) + Qdrant (small embeddings)
  fact-checks / statements ─► chunker ─► same stores
- graph builder (DB edges + extracted statement links) ─► NetworkX/SQLite graph
+ graph builder (DB edges + extracted statement links) ─► NetworkX/PostgreSQL graph
  RAPTOR clusters (policy area + subjects) ─► cluster summaries (computed tallies + narrative)
 
  claim ─► request guardrail ─► decomposer (rules | LLM) ─► user confirmation
@@ -284,7 +284,7 @@ The brief does not state expected findings. Hypotheses to test:
        ─► deterministic verdict + evidence chain ─► response guardrails + faithfulness ─► UI
 ```
 
-Suggested stack: Python 3.11, SQLite (FTS5), `sentence-transformers` (CPU), `faiss-cpu`, `rank_bm25` or FTS5, NetworkX, `scikit-learn` (clustering), a CPU cross-encoder, an optional NLI model, Streamlit or Gradio, optional Ollama, `pytest`, `make`.
+Suggested stack: Python 3.11, PostgreSQL, `sentence-transformers` (CPU), `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, NetworkX, `scikit-learn` (clustering), a CPU cross-encoder, an optional NLI model, Streamlit or Gradio, optional Ollama, `pytest`, `make`.
 
 ## 6. Datasets and models from the brief
 

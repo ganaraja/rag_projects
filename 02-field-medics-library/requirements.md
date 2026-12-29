@@ -1,7 +1,7 @@
 # The Field Medic's Library — Requirements
 
 Source: `rag-capstone-projects.pdf`, pp. 29–42 ("The Field Medic's Library").
-Scope in the brief: **retrieval fundamentals, offline-first, with safety guardrails**. The brief says no GraphRAG, no derivative artifacts, no Text-to-SQL. It does require a **structured dose database (SQLite)** for exact-match dosing lookup.
+Scope in the brief: **retrieval fundamentals, offline-first, with safety guardrails**. The brief says no GraphRAG, no derivative artifacts, no Text-to-SQL. It does require a **structured dose database (PostgreSQL)** for exact-match dosing lookup.
 
 > **Safety notice:** this is a research and education prototype. It is **not a medical device** and must never be presented as a substitute for clinical judgment or official guidelines.
 
@@ -60,7 +60,7 @@ A 5–10 minute live demo that runs **fully offline on a laptop (CPU only, 16 GB
 | Guidelines    | **MSF Clinical Guidelines**, the PDF subsets for malaria, pneumonia, diarrhoea/dysentery, measles/fever with rash, meningitis, eclampsia/obstetrics, neonatal jaundice, anaphylaxis (~300–400 pages) | Full 1,500+ pages                       |
 | Drug list     | WHO EML (2023) entries for drugs referenced by the MVP syndromes (~80–120 drugs)                                                                                                                     | All ~480 drugs                          |
 | Training text | A few OpenWHO modules (malaria, maternal health), optional                                                                                                                                           | Full set                                |
-| Dose database | SQLite `drugs` + `dosing` tables hand-verified for **~30 key drugs** (amoxicillin, metronidazole, artemether-lumefantrine, artesunate, quinine, ORS/zinc, magnesium sulfate, ceftriaxone, ...)       | All EML drugs                           |
+| Dose database | PostgreSQL `drugs` + `dosing` tables hand-verified for **~30 key drugs** (amoxicillin, metronidazole, artemether-lumefantrine, artesunate, quinine, ORS/zinc, magnesium sulfate, ceftriaxone, ...)       | All EML drugs                           |
 | Test set      | 25 medical scenarios (as in the brief)                                                                                                                                                               | 25+ (50+ to meet the cross-pillar rule) |
 
 Source documents are downloaded by script, not committed. Verify licences and terms for MSF and WHO content before redistribution. **Record the guideline edition** used.
@@ -71,7 +71,7 @@ Source documents are downloaded by script, not committed. Verify licences and te
 
 - **FR-1** Extract text from the PDFs and HTML (PyMuPDF / pypdf). Preserve headings, tables and dosing tables.
 - **FR-2** Structure each syndrome into fields: name, symptoms, diagnostic criteria, differential, first-line treatment, alternatives, contraindications, dosing table, monitoring, referral criteria.
-- **FR-3** Build the SQLite dose database:
+- **FR-3** Build the PostgreSQL dose database:
   - `drugs(drug_id, name, category, indication, contraindication, side_effects)`
   - `dosing(drug_id, age_group, dose_value, dose_unit, frequency, max_daily)`
   - Include pregnancy category.
@@ -91,8 +91,8 @@ Source documents are downloaded by script, not committed. Verify licences and te
 
 **Indexing (offline)**
 
-- **FR-6** BM25 index stored in SQLite FTS5 or a file. No network calls at query time.
-- **FR-7** The dense index is FAISS with a **small local model**: `e5-small` (384-d) or `distiluse-base-multilingual-cased-v2` (512-d), with optional ONNX export. Matryoshka-style truncation is used if the chosen model supports it.
+- **FR-6** BM25 index stored in PostgreSQL full-text search or a file. No network calls at query time.
+- **FR-7** The dense index is Qdrant with a **small local model**: `e5-small` (384-d) or `distiluse-base-multilingual-cased-v2` (512-d), with optional ONNX export. Matryoshka-style truncation is used if the chosen model supports it.
 - **FR-8** The size budget (< 500 MB total) is reported and enforced by a build-time check.
 
 **Retrieval pipeline**
@@ -205,7 +205,7 @@ Source documents are downloaded by script, not committed. Verify licences and te
 
 ### 4.5 Structured bridge (Pillar 4)
 
-- The SQLite dose DB is the structured source.
+- The PostgreSQL dose DB is the structured source.
 - The brief describes SQL lookup but says "no Text2SQL". **Open item:** confirm whether a natural-language-to-SQL translator is required, or whether a rule-based router is enough. The router needs an accuracy figure on a test set.
 
 ### 4.6 Evaluation (Pillar 5)
@@ -226,16 +226,16 @@ Source documents are downloaded by script, not committed. Verify licences and te
 ## 5. Suggested architecture
 
 ```
- MSF PDFs / WHO EML ─► extract ─► clinical-unit chunker ─► chunk store (SQLite + FTS5)
+ MSF PDFs / WHO EML ─► extract ─► clinical-unit chunker ─► chunk store (PostgreSQL full-text search)
                                          │                       │
-                                         ├─► FAISS (small local embeddings)
-                                         └─► dose DB (SQLite: drugs, dosing)
+                                         ├─► Qdrant (small local embeddings)
+                                         └─► dose DB (PostgreSQL: drugs, dosing)
  query ─► request guardrail ─► patient-context parser ─► router (dose | syndrome | both)
         ─► BM25 / SQL / dense ─► RRF ─► priority boost ─► context re-ranker
         ─► response card (templated, dose-verified) ─► safety checks ─► UI
 ```
 
-Suggested stack: Python 3.11, PyMuPDF, `sentence-transformers` or ONNX Runtime, `faiss-cpu`, SQLite (FTS5), Streamlit or Gradio, optional Ollama.
+Suggested stack: Python 3.11, PyMuPDF, `sentence-transformers` or ONNX Runtime, `qdrant-client`, PostgreSQL, Streamlit or Gradio, optional Ollama.
 
 ## 6. Datasets and models (from the brief)
 
@@ -243,7 +243,7 @@ Suggested stack: Python 3.11, PyMuPDF, `sentence-transformers` or ONNX Runtime, 
 - WHO Essential Medicines List: <https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.1>.
 - OpenWHO: <https://openwho.org>.
 - Offline embeddings: `distiluse-base-multilingual-cased-v2` (512-d), `e5-small` (384-d). BioBERT is optional.
-- Frameworks: FAISS, SQLite, Weaviate (optional).
+- Frameworks: Qdrant, PostgreSQL, Weaviate (optional).
 
 ## 7. Risks and mitigations
 

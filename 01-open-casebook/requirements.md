@@ -63,7 +63,7 @@ The demo subset must be pre-built so the demo needs **no network** beyond an opt
 **Indexing**
 
 - **FR-4** The sparse index is BM25 (`rank_bm25`, or Tantivy/Whoosh for speed). Boost the citation and holding fields.
-- **FR-5** The dense index is FAISS (local, in-memory), built from a CPU-friendly open model:
+- **FR-5** The dense index is Qdrant local service, built from a CPU-friendly open model:
   - Default: `BAAI/bge-small-en-v1.5` or `all-MiniLM-L6-v2`.
   - Compare against LegalBERT (`zlucia/legalbert`) or OpenAI `text-embedding-3-large` as an optional model.
 - **FR-6** Matryoshka dimensions are supported. Use a Matryoshka-capable model (e.g. `nomic-embed-text-v1.5`, or OpenAI `text-embedding-3-*` with `dimensions=`). Build indexes at **256 / 512 / 1024** dimensions, and at 1536 only if the model supports it.
@@ -168,7 +168,7 @@ Scaled-down versions of the five experiments in the brief. All must run from one
 - Compare at least two embedding models, e.g. `text-embedding-3-large` vs LegalBERT and a general open model. Report the domain quality.
 - Matryoshka dimensions 256 / 512 / 1024 / 1536 over the full corpus.
 - Hybrid BM25 + dense with RRF (k=60), followed by cross-encoder re-ranking.
-- Vector store options: FAISS, Weaviate or Pinecone.
+- Vector store: Qdrant.
 
 ### 4.3 Knowledge enrichment (Pillar 2)
 
@@ -204,18 +204,18 @@ Scaled-down versions of the five experiments in the brief. All must run from one
 ## 5. Suggested architecture
 
 ```
- case.law bulk data ──► filter/parse ──► structure-aware chunker ──► metadata store (SQLite)
+ case.law bulk data ──► filter/parse ──► structure-aware chunker ──► metadata store (PostgreSQL)
                                                 │
                            ┌────────────────────┴───────────────────┐
                            ▼                                        ▼
-                    BM25 index                       Dense index (FAISS, Matryoshka dims)
+                    BM25 index                       Dense index (Qdrant, Matryoshka dims)
                            └──────────────┬─────────────────────────┘
  query ─► request guardrail ─► (rewrite/HyDE) ─► RRF fusion ─► cross-encoder ─► authority re-weighting
                                                                             │
                                          grounded answer + citation verifier ─► UI (Streamlit/Gradio)
 ```
 
-Suggested stack: Python 3.11, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or Tantivy, SQLite, Streamlit or Gradio, optional Ollama for the local LLM.
+Suggested stack: Python 3.11, `sentence-transformers`, `qdrant-client`, `rank_bm25` or Tantivy, PostgreSQL, Streamlit or Gradio, optional Ollama for the local LLM.
 
 ## 6. Datasets and models (from the brief)
 
@@ -223,7 +223,7 @@ Suggested stack: Python 3.11, `sentence-transformers`, `faiss-cpu`, `rank_bm25` 
 - Alternatives: CourtListener bulk data, Justia, Google Scholar Opinions.
 - Embeddings: `text-embedding-3-large`, `zlucia/legalbert`, `all-MiniLM-L6-v2`. MVP additions: `bge-small-en-v1.5`, `nomic-embed-text-v1.5`.
 - Cross-encoders: `cross-encoder/qnli-deberta-large`, `castorini/rankzilla-qnli-en` for the full run. The MVP uses a lighter MiniLM or bge reranker.
-- Vector stores: FAISS (MVP), Weaviate or Pinecone (full).
+- Vector store: Qdrant.
 
 ## 7. Risks and mitigations
 

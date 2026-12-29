@@ -78,7 +78,7 @@ A 5–10 minute live demo on **one laptop (CPU only, 16 GB RAM, no GPU)** with *
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Regulations        | ~**200–300 regulation sections** (~500–800 pages, ~3,000–5,000 chunks including summaries) across the brief's agencies: SEC (Schedule 13D / Rule 13d-1, Regulation SHO, Rule 10b-5, Regulation FD), Volcker Rule (Dodd-Frank Sec. 619), BSA/CDD and CIP, Basel III capital (US implementation), a FINRA suitability-type subset | > 50,000 pages: all sources in the brief                                                        |
 | Change documents   | **5–8** Federal Register proposed/final rules (5–50 pages each) in a local `fixtures/` folder, including the brief's Regulation SHO / Schedule 13D scenario if the actual document can be located (**verify**; otherwise a clearly labelled synthetic amendment)                                                                | Live monitoring via Federal Register API or RSS                                                 |
-| Metadata DB        | SQLite `regulations`, `sections`, `amendments`, `cross_references` (brief schema), populated for the MVP corpus                                                                                                                                                                                                                 | Entire corpus                                                                                   |
+| Metadata DB        | PostgreSQL `regulations`, `sections`, `amendments`, `cross_references` (brief schema), populated for the MVP corpus                                                                                                                                                                                                                 | Entire corpus                                                                                   |
 | RAPTOR tree        | Section, chapter and act levels for **~25 rules** (~100–150 summary nodes). Extractive by default, LLM abstractive if Ollama is available                                                                                                                                                                                       | All rules, re-generated and version-stamped on amendment                                        |
 | Golden set         | **50 questions** authored by the team from the brief's examples, with answers verified against the source text. **No bank partner or compliance expert is assumed** (state this)                                                                                                                                                | 50–100 real compliance questions verified by Cornerstone's compliance team and auditors (brief) |
 | Semantic cache log | A **synthetic** log of ~200 query paraphrases for the hit-rate test (clearly labelled synthetic)                                                                                                                                                                                                                                | Real usage logs                                                                                 |
@@ -92,7 +92,7 @@ Downloads are scripted (`make setup`), never committed. Source terms are public 
 - **FR-1** Ingest regulation text from XML/HTML/PDF (e.g. `lxml`, PyMuPDF). Preserve numbering, headings, paragraphs and tables.
 - **FR-2** Chunk by **regulatory hierarchy, not token count**. Levels: act, chapter/rule, section, subsection. The mapping onto CFR structure (title, part, subpart, section, paragraph) is documented (see open items).
 - **FR-3** Chunk metadata (brief schema): regulation ID (e.g. `17 CFR 240.13d-1`), effective date, version history, applicability (bank types, activities, entities), cross-references, level, source URL and retrieval date, status (proposed | final | superseded).
-- **FR-4** Populate the SQLite metadata DB:
+- **FR-4** Populate the PostgreSQL metadata DB:
   - `regulations(id, title, agency, effective_date, superseded_by, version)`
   - `sections(regulation_id, section_number, section_title, applicability_type)`
   - `amendments(regulation_id, amendment_date, prior_language, new_language)`
@@ -101,8 +101,8 @@ Downloads are scripted (`make setup`), never committed. Source terms are public 
 
 **Indexing**
 
-- **FR-5** BM25 index (SQLite FTS5 or `rank_bm25`) with boosted fields for regulation ID and title.
-- **FR-6** Dense index in FAISS with a small local embedding model: `bge-small-en-v1.5` (384-d) as default, compared with `e5-small-v2`. The brief fine-tunes on compliance query-regulation pairs. The MVP makes that an optional stretch (a few hundred synthetic pairs), not a requirement (open item).
+- **FR-5** BM25 index (PostgreSQL full-text search or `rank_bm25`) with boosted fields for regulation ID and title.
+- **FR-6** Dense index in Qdrant with a small local embedding model: `bge-small-en-v1.5` (384-d) as default, compared with `e5-small-v2`. The brief fine-tunes on compliance query-regulation pairs. The MVP makes that an optional stretch (a few hundred synthetic pairs), not a requirement (open item).
 - **FR-7** Summary nodes (RAPTOR levels) are embedded and indexed separately with a `level` field.
 - **FR-8** An index build report: chunk counts per level, disk size, build time, RAM.
 
@@ -265,9 +265,9 @@ Downloads are scripted (`make setup`), never committed. Source terms are public 
 ## 5. Suggested architecture
 
 ```
- SEC / Fed / OCC / FINRA / Dodd-Frank texts ─► parse ─► hierarchical chunker ─► chunk store (SQLite + FTS5)
+ SEC / Fed / OCC / FINRA / Dodd-Frank texts ─► parse ─► hierarchical chunker ─► chunk store (PostgreSQL full-text search)
                                                               │                    │
-                                                              ├─► FAISS (bge-small / e5-small)
+                                                              ├─► Qdrant (bge-small / e5-small)
                                                               ├─► RAPTOR summaries (section ► chapter ► act, versioned)
                                                               └─► metadata DB (regulations, sections, amendments, cross_references)
  fixtures/ or Federal Register ─► change detector ─► retrieve amended rules ─► bulletin + impact checklist
@@ -276,7 +276,7 @@ Downloads are scripted (`make setup`), never committed. Source terms are public 
         ─► response card (cited, verified) ─► response guardrails + 85% flag ─► UI + audit log
 ```
 
-Suggested stack: Python 3.11, `lxml` / PyMuPDF, `sentence-transformers`, `faiss-cpu`, SQLite (FTS5), `rank_bm25` (optional), `sqlglot` or a parameterised templates layer for safe SQL, Streamlit or Gradio, optional Ollama (3B-class model), `make`.
+Suggested stack: Python 3.11, `lxml` / PyMuPDF, `sentence-transformers`, `qdrant-client`, PostgreSQL, `rank_bm25` (optional), `sqlglot` or a parameterised templates layer for safe SQL, Streamlit or Gradio, optional Ollama (3B-class model), `make`.
 
 ## 6. Datasets and models from the brief
 

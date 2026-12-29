@@ -64,7 +64,7 @@ A 5–10 minute live demo on **one laptop (CPU only, 16 GB RAM, no GPU, no paid 
 | CEQA Guidelines          | ~40–60 sections: exemptions (categorical and Initial Study triggers), review process                                                                                                                             | Full guidelines                                                |
 | Total chunks             | **~250–350 section-level chunks**, index < 100 MB                                                                                                                                                                | Thousands                                                      |
 | Cross-reference graph    | ~300 nodes, ~600–900 edges (regex-extracted, spot-checked by hand)                                                                                                                                               | Full code + SME-reviewed implicit edges                        |
-| Regulatory metadata DB   | SQLite with the brief's four tables: `sections`, `zoning_rules` (~25 zones), `overlays` (~8), `cross_references` (generated from the graph)                                                                      | Hand-curated for 80% of common queries (40–60 h)               |
+| Regulatory metadata DB   | PostgreSQL with the brief's four tables: `sections`, `zoning_rules` (~25 zones), `overlays` (~8), `cross_references` (generated from the graph)                                                                      | Hand-curated for 80% of common queries (40–60 h)               |
 | Parcels                  | **15–20 demo parcels** (zone, overlay flags, lot size) hand-derived from LA GeoHub data or clearly labelled synthetic fixtures                                                                                   | Real parcel lookups via GIS Hub                                |
 | Case studies             | 10–15 hand-written project scenarios modelled on the brief's 12-story example. Label synthetic ones as synthetic                                                                                                 | 50–100 anonymised real CUP applications                        |
 | Golden test set          | **50 planner questions** (30 hand-written + 20 paraphrase variants) with ground-truth section lists                                                                                                              | 50+ held-out plus 30 paraphrase set                            |
@@ -85,10 +85,10 @@ Notes:
 
 **Indexing**
 
-- **FR-5** BM25 index on section numbers and keywords (SQLite FTS5 or `rank_bm25`). Exact section-number lookup must work ("12.114").
-- **FR-6** Dense index over section chunks (FAISS CPU or numpy). Use **two** small embedding models to satisfy the pillar's "compare at least two" rule, e.g. `BAAI/bge-small-en-v1.5` and `all-MiniLM-L6-v2` (verify names and licences).
+- **FR-5** BM25 index on section numbers and keywords (PostgreSQL full-text search or `rank_bm25`). Exact section-number lookup must work ("12.114").
+- **FR-6** Dense index over section chunks (Qdrant or numpy). Use **two** small embedding models to satisfy the pillar's "compare at least two" rule, e.g. `BAAI/bge-small-en-v1.5` and `all-MiniLM-L6-v2` (verify names and licences).
 - **FR-7** Overlay-aware embedding, lightweight MVP version: each chunk is embedded with a context prefix that carries its zone and overlay tags, and the query is expanded with the parsed zone and overlays. Optional: fine-tune the small model on ~200 synthetic pairs ("C2 zone, no overlay" vs "C2 zone, Coastal overlay") on CPU, and report whether the overlay produces a consistent direction in vector space. The brief asks for fine-tuned overlay offsets, so mark the fine-tuning as an **open item** (section 4.7).
-- **FR-8** Build the knowledge graph (see FR-12) and the SQLite regulatory DB (see FR-17). Index build must finish in under 15 minutes on the target laptop for the MVP corpus.
+- **FR-8** Build the knowledge graph (see FR-12) and the PostgreSQL regulatory DB (see FR-17). Index build must finish in under 15 minutes on the target laptop for the MVP corpus.
 
 **Retrieval cascade**
 
@@ -170,7 +170,7 @@ Notes:
 ### 3.7 MVP definition of done
 
 - [ ] `make setup && make index && make demo` works from a clean clone on a 16 GB CPU laptop.
-- [ ] ~300 sections ingested with metadata, a cross-reference graph, and the SQLite regulatory DB.
+- [ ] ~300 sections ingested with metadata, a cross-reference graph, and the PostgreSQL regulatory DB.
 - [ ] Retrieval cascade, two embedding models, one enrichment technique (GraphRAG) and query transformation all demoable and switchable.
 - [ ] Request and response guardrails work. 0 hallucinated citations on the test set.
 - [ ] Router works with reported accuracy. At least one question needs both SQL and documents.
@@ -238,9 +238,9 @@ Notes:
 ## 5. Suggested architecture
 
 ```
- LAMC / CBC / CEQA ─► parse ─► section chunker ─► chunk store (SQLite + FTS5)
+ LAMC / CBC / CEQA ─► parse ─► section chunker ─► chunk store (PostgreSQL full-text search)
                                    │                      │
-                                   ├─► embeddings (2 models) ─► FAISS / numpy
+                                   ├─► embeddings (2 models) ─► Qdrant / numpy
                                    ├─► cross-reference extractor ─► graph (networkx)
                                    └─► regulatory DB (sections, zoning_rules, overlays, cross_references)
  query ─► request guardrail ─► semantic parser (zone, overlay, use, lot, scale) ─► router (docs | sql | both)
@@ -249,7 +249,7 @@ Notes:
         ─► reasoning chain (code-computed) ─► answer composer (LLM or template) ─► grounding + response guardrails ─► UI
 ```
 
-Suggested stack: Python 3.11, `lxml`/PyMuPDF, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or SQLite FTS5, `networkx`, `sqlglot` for SQL validation, SQLite, Streamlit or Gradio, optional Ollama, `pytest` for the eval harness.
+Suggested stack: Python 3.11, `lxml`/PyMuPDF, `sentence-transformers`, `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, `networkx`, `sqlglot` for SQL validation, PostgreSQL, Streamlit or Gradio, optional Ollama, `pytest` for the eval harness.
 
 ## 6. Datasets and models (from the brief)
 

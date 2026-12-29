@@ -60,7 +60,7 @@ A 5–10 minute live demo on a **single laptop (CPU only, 16 GB RAM, no GPU)** w
 | Filings / pages  | 6 filings, **about 500–700 pages** (verify actual counts)                                                                                                                                                                           | About 15,000 pages                                       |
 | Page images      | Rendered at **150 DPI** JPEG (about 100–150 MB total). The brief specifies 300 DPI PNG. This is a flagged downscale for CPU and disk                                                                                                | 300 DPI PNG                                              |
 | Text corpus      | Same 6 filings, three parsers on the 12-page extraction sample, one main parser for the index                                                                                                                                       | All filings, three parsers                               |
-| Structured data  | SQLite table of **XBRL financial facts** (revenue, operating income, segment values) for the 3 companies from SEC `companyfacts` / Financial Statement datasets (verify availability). **Not in the brief**; see open item O-3      | Dow 30                                                   |
+| Structured data  | PostgreSQL table of **XBRL financial facts** (revenue, operating income, segment values) for the 3 companies from SEC `companyfacts` / Financial Statement datasets (verify availability). **Not in the brief**; see open item O-3      | Dow 30                                                   |
 | Benchmark        | **60 queries** (24 table, 18 chart, 18 prose) written by the team with page-level gold labels; optional FinanceBench subset for these companies (verify coverage)                                                                   | 100 queries (40/30/30) plus FinanceBench (150 questions) |
 | Router labels    | Per-query "better pipeline" label from running both pipelines, plus about 60 template-generated queries for training. Evaluation by 5-fold cross-validation on the 60 benchmark queries (the full capstone adds a held-out 50)      | 200 labelled pairs, held-out 50                          |
 | Vision-language  | Small CPU-capable page retriever, e.g. `vidore/colSmol-256M` or a ColQwen-class small model. The brief names `vidore/colpali-v1.2` (3B class), which is **too slow on CPU for 600 pages** (verify throughput). SigLIP/CLIP fallback | ColPali v1.2, SigLIP/CLIP comparison                     |
@@ -79,11 +79,11 @@ Filings are downloaded by script (EDGAR HTML to PDF conversion if no PDF is offe
 
 **Indexing**
 
-- **FR-5** Dense index (FAISS) with a **Matryoshka-capable embedding model that runs on CPU**, e.g. `nomic-embed-text-v1.5`, stored at several truncated dimensions. The brief lists 256/512/1024 (and 1536 in Experiment 3). `nomic-embed-text-v1.5` tops out at 768 dimensions (verify), so MVP uses 128/256/512/768. See O-5.
+- **FR-5** Dense index (Qdrant) with a **Matryoshka-capable embedding model that runs on CPU**, e.g. `nomic-embed-text-v1.5`, stored at several truncated dimensions. The brief lists 256/512/1024 (and 1536 in Experiment 3). `nomic-embed-text-v1.5` tops out at 768 dimensions (verify), so MVP uses 128/256/512/768. See O-5.
 - **FR-6** BM25 index over the raw text of the chunks (financial terms such as "EBITDA", "diluted EPS", exact amounts).
 - **FR-7** Page-image index (Pipeline B): page render, then page embeddings with the small ColPali-family model (late-interaction multi-vector), with SigLIP/CLIP dual-encoder as the simpler fallback. Report build time and index size.
 - **FR-8** Derivative-artifact index: one **page card** per page (page type such as income statement / segment note / risk factors, fiscal year, key row labels), built by rules plus optional small LLM. It serves as an extra retrieval view and as a metadata prefilter for the page route (see O-1).
-- **FR-9** Structured store: SQLite `facts(company, fiscal_year, concept, value, unit, source_accession, page_hint)` from XBRL, used for cross-checking and for the structured route (see O-3).
+- **FR-9** Structured store: PostgreSQL `facts(company, fiscal_year, concept, value, unit, source_accession, page_hint)` from XBRL, used for cross-checking and for the structured route (see O-3).
 
 **Retrieval pipeline**
 
@@ -214,10 +214,10 @@ The brief's "expected findings" are hypotheses to confirm or refute, not targets
 ## 5. Suggested architecture
 
 ```
- EDGAR 10-K (3 cos x 2 FY) ─► PDF ─┬─► parsers ─► chunkers (fixed | section | table) ─► BM25 + FAISS (Matryoshka)
+ EDGAR 10-K (3 cos x 2 FY) ─► PDF ─┬─► parsers ─► chunkers (fixed | section | table) ─► BM25 + Qdrant (Matryoshka)
                                    ├─► 150 DPI page images ─► small ColPali-family model ─► page multi-vector index
                                    ├─► page cards (derivative artifacts) ─► metadata prefilter / extra index
-                                   └─► XBRL facts ─► SQLite facts
+                                   └─► XBRL facts ─► PostgreSQL facts
  query ─► request guardrail (advice, off-topic, injection) ─► entity + fiscal-year parser ─► query transform
         ─► router (learned: text | VLU | both | facts)
             ├─ text:  BM25 + dense ─► RRF ─► cross-encoder ─► LLM answer + citations
@@ -226,7 +226,7 @@ The brief's "expected findings" are hypotheses to confirm or refute, not targets
         ─► response guardrail (number cross-check vs chunk/page/XBRL) ─► cited answer or "see page N" ─► UI + scoreboard
 ```
 
-Suggested stack: Python 3.11, PyMuPDF, pdfplumber, Unstructured, `sentence-transformers`, `rank-bm25`, `faiss-cpu`, `colpali-engine` (small model; verify CPU support), scikit-learn (router), SQLite, Streamlit or Gradio, optional Ollama or a cheap API VLM.
+Suggested stack: Python 3.11, PyMuPDF, pdfplumber, Unstructured, `sentence-transformers`, `rank-bm25`, `qdrant-client`, `colpali-engine` (small model; verify CPU support), scikit-learn (router), PostgreSQL, Streamlit or Gradio, optional Ollama or a cheap API VLM.
 
 ## 6. Datasets and models (from the brief)
 

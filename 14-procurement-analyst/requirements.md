@@ -66,7 +66,7 @@ A 5–10 minute live demo on a **single laptop (CPU only, 16 GB RAM, no GPU)** w
 
 | Item                   | MVP                                                                                                                                                                                                                                 | Full capstone                                      |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Contract records       | **~50,000 awards** for one agency and fiscal year (the brief's starter: one FY, one large agency, 50K–200K records), loaded into SQLite or DuckDB. Keep ~25–40 key fields, not all 100+                                             | 2M+ records, past 5–10 years, 100+ fields          |
+| Contract records       | **~50,000 awards** for one agency and fiscal year (the brief's starter: one FY, one large agency, 50K–200K records), loaded into PostgreSQL or DuckDB. Keep ~25–40 key fields, not all 100+                                             | 2M+ records, past 5–10 years, 100+ fields          |
 | Vendors                | The ~5,000–8,000 vendors appearing in the subset. Name, location, certifications, past-performance score                                                                                                                            | All SAM.gov vendors tied to the contracts          |
 | Reference tables       | `agencies`, `naics_codes` (full Census list is small), `contract_vehicles` (GSA schedules, IDIQ, BPA)                                                                                                                               | Same, full                                         |
 | RFPs                   | **15 public RFPs** from SAM.gov Opportunities (IT services focus), ~1,500–3,000 section chunks                                                                                                                                      | 50–100 RFPs (brief)                                |
@@ -80,7 +80,7 @@ Notes and substitutions to verify:
 - **Download by script, do not commit data.** Pin the fiscal year, agency, extraction date and file hashes.
 - The brief points to FPDS (`api.fpds.gov`, `sam.gov/data-services`). FPDS access has been moving to SAM.gov, and **USAspending.gov bulk downloads** carry the same award fields. Treat USAspending as the likely practical MVP source (**verify current availability and field names**).
 - The brief uses DUNS. **Verify** whether current data uses the UEI instead, and map accordingly.
-- The brief's SQL uses MySQL (`DATE_SUB(CURDATE(), ...)`). The MVP uses SQLite or DuckDB, so SQL must use an **as-of date parameter** (fixed for reproducibility), not `CURDATE()`.
+- The brief's SQL uses MySQL (`DATE_SUB(CURDATE(), ...)`). The MVP uses PostgreSQL or DuckDB, so SQL must use an **as-of date parameter** (fixed for reproducibility), not `CURDATE()`.
 - Regional grouping (`agency_region`, "Northeast") is not an FPDS field. Derive it from place-of-performance state via a documented mapping table.
 
 ### 3.3 MVP functional requirements
@@ -99,8 +99,8 @@ Notes and substitutions to verify:
 
 **Indexing**
 
-- **FR-7** BM25 index (SQLite FTS5 or `rank_bm25`) over contract ID, vendor name, agency name and description text (the brief's lexical targets).
-- **FR-8** Dense index (FAISS CPU) over contract descriptions and RFP scope statements, using a small local model (`bge-small-en-v1.5` or `e5-small`, 384-d). Compare at least two models (Pillar 1). Domain fine-tuning is optional in the MVP.
+- **FR-7** BM25 index (PostgreSQL full-text search or `rank_bm25`) over contract ID, vendor name, agency name and description text (the brief's lexical targets).
+- **FR-8** Dense index (Qdrant) over contract descriptions and RFP scope statements, using a small local model (`bge-small-en-v1.5` or `e5-small`, 384-d). Compare at least two models (Pillar 1). Domain fine-tuning is optional in the MVP.
 - **FR-9** Build-time report: row counts, index sizes, build time and peak RAM.
 
 **Retrieval pipeline**
@@ -230,8 +230,8 @@ Notes and substitutions to verify:
 ## 5. Suggested architecture
 
 ```
- FPDS/USAspending CSV ─► clean/normalise ─► SQLite/DuckDB (contracts, vendors, agencies, naics, vehicles)
- contract descriptions ─► BM25 (FTS5) + FAISS (bge-small/e5-small)
+ FPDS/USAspending CSV ─► clean/normalise ─► PostgreSQL/DuckDB (contracts, vendors, agencies, naics, vehicles)
+ contract descriptions ─► BM25 (PostgreSQL full-text search) + Qdrant (bge-small/e5-small)
  RFP PDFs ─► section parser ─► profile extractor (regex/NER [+ LLM]) ─► RFP profile + section chunks
  reviews (synthetic) ─► chunks ─► risk notes;  clusters ─► RAPTOR-lite summaries
 
@@ -242,7 +242,7 @@ Notes and substitutions to verify:
    ─► artifact builder (matrix, summary, risks, checklist) ─► grounding + response guardrails ─► UI
 ```
 
-Suggested stack: Python 3.11, SQLite or DuckDB, `pandas`, PyMuPDF, `sentence-transformers`, `faiss-cpu`, `rank_bm25` or FTS5, `scikit-learn` (clustering), optional Ollama (a small code-capable model for SQL; **verify** speed on CPU), Streamlit or Gradio, `openpyxl` for export.
+Suggested stack: Python 3.11, PostgreSQL or DuckDB, `pandas`, PyMuPDF, `sentence-transformers`, `qdrant-client`, `rank_bm25` or PostgreSQL full-text search, `scikit-learn` (clustering), optional Ollama (a small code-capable model for SQL; **verify** speed on CPU), Streamlit or Gradio, `openpyxl` for export.
 
 ## 6. Datasets and models (from the brief)
 
