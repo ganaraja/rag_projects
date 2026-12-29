@@ -200,6 +200,7 @@ Scaled-down versions of the five experiments in the brief. All must run from one
 - Structure-aware chunking > semantic > fixed-size.
 
 ---
+
 ## 4.8 Agentic orchestration and MCP
 
 Every MVP must use the retrieval pipeline as a deterministic core, not as an unbounded autonomous agent. Agents may plan, route and compose results only through allowlisted tools and typed outputs.
@@ -239,6 +240,7 @@ Every MVP must use the retrieval pipeline as a deterministic core, not as an unb
 - Bind every agent action to a trace and evidence record.
 - Cap tool calls, retries and total latency per run.
 - Render an execution trace in the React UI for operators.
+
 ### Multi-agent and A2A requirements
 
 Use a small, bounded multi-agent architecture. A2A is for collaboration **between autonomous or independently deployed agents**. It is not a replacement for MCP: MCP exposes tools and data resources; A2A exchanges tasks, capabilities and results between agents.
@@ -345,15 +347,15 @@ The MVP is intentionally laptop-sized. The following are **production enhancemen
 
 ### Production trade-off matrix
 
-| Pillar | Primary metric | Main bottleneck | Key lever |
-|---|---|---|---|
-| Scalability | max concurrent users / RPS | Stateful services or database writes | stateless replicas, queues, replicas/partitioning |
-| Performance | p95/p99 total latency | disk, network, model or index hops | caches, indexes, pooling, batching |
-| Reliability | availability and recovery | cascading downstream failures | circuit breakers, multi-AZ, retries, rate limits |
-| Security | detection and response time | over-privilege or exposed APIs | OIDC/mTLS, encryption, WAF, signed images |
-| Operability | lead time and MTTR | weak observability or coupling | CI/CD, tracing, SLO alerts, modular boundaries |
-| Cost | cost per 1K queries/documents | idle compute and external API usage | autoscaling, caching, token budgets |
-| Governance | RTO/RPO and compliance findings | stale or uncontrolled data | lineage, residency, retention, restore tests |
+| Pillar      | Primary metric                  | Main bottleneck                      | Key lever                                         |
+| ----------- | ------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| Scalability | max concurrent users / RPS      | Stateful services or database writes | stateless replicas, queues, replicas/partitioning |
+| Performance | p95/p99 total latency           | disk, network, model or index hops   | caches, indexes, pooling, batching                |
+| Reliability | availability and recovery       | cascading downstream failures        | circuit breakers, multi-AZ, retries, rate limits  |
+| Security    | detection and response time     | over-privilege or exposed APIs       | OIDC/mTLS, encryption, WAF, signed images         |
+| Operability | lead time and MTTR              | weak observability or coupling       | CI/CD, tracing, SLO alerts, modular boundaries    |
+| Cost        | cost per 1K queries/documents   | idle compute and external API usage  | autoscaling, caching, token budgets               |
+| Governance  | RTO/RPO and compliance findings | stale or uncontrolled data           | lineage, residency, retention, restore tests      |
 
 ## 5. Suggested architecture
 
@@ -435,6 +437,15 @@ Only the RETRIEVAL_AGENT and UPDATE_AGENT may call external corpus tools. Only t
 - Cache validated plans and summaries in Redis/PostgreSQL for repeated runs. Cache keys include prompt template version, model, snapshot and index version.
 - If Ollama is slow, unavailable or malformed, degrade to rule/templates and continue without a paid API.
 - Never send invention, patient, journalist, permit or proprietary text to an external model unless the UI explicitly approves it.
+
+### Hosted provider support (OpenRouter)
+
+- OpenRouter is supported as an optional hosted provider behind the same provider interface, in priority order OpenRouter -> Ollama -> template-only.
+- It is configured only through environment variables (`OPEN_CASEBOOK_OPENROUTER_API_KEY`, `_MODEL`, `_BASE_URL`); keys must never be committed and `.env.example` documents the variables.
+- The provider must send `Authorization`, `HTTP-Referer` and `X-Title` headers and prefer a JSON response format for planning calls.
+- Any non-200 status, timeout or malformed JSON must degrade to the next provider, never raise.
+- Model-generated prose is displayed only when it cites at least one retrieved case; otherwise the grounded template answer is used.
+- The API trace records which provider served the request so provider quality can be compared during evaluation.
 
 ### Google ADK and AWS Strands integration requirements
 

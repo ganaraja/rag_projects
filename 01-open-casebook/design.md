@@ -485,7 +485,7 @@ sequenceDiagram
 | Request guardrail  | rule-based classifier + optional local classifier   | policy service and monitored model      |
 | Query transform    | optional rewrite or HyDE                            | cache and model routing                 |
 | Sparse retrieval   | BM25-backed on-disk index, with PostgreSQL metadata | OpenSearch or Elasticsearch             |
-| Dense retrieval    | Qdrant CPU                                           | distributed vector database             |
+| Dense retrieval    | Qdrant CPU                                          | distributed vector database             |
 | Fusion             | RRF, k=60                                           | configurable fusion and learned weights |
 | Rerank             | CPU cross-encoder                                   | GPU, ONNX or hosted reranker            |
 | Authority          | court/jurisdiction/date rules                       | jurisdiction-aware rule engine          |
@@ -610,7 +610,7 @@ Pytest tests for every development increment:
 | Repository                | insert, update, dedupe, query filters                           |
 | BM25                      | exact citations, keyword wins, empty corpus                     |
 | Embeddings                | fixed seed, dimensions, model cache                             |
-| Qdrant                     | index build, update, reload and invalid IDs                     |
+| Qdrant                    | index build, update, reload and invalid IDs                     |
 | RRF                       | rank-only, tie, top-k and duplicate candidates                  |
 | Reranker                  | candidate ordering and latency budget                           |
 | Authority                 | binding/persuasive court hierarchy and date rules               |
@@ -746,6 +746,7 @@ Exit: full definition of done in `requirements.md` is demonstrated.
 ## 20. Implementation Readiness
 
 This design is ready for review, with implementation intentionally deferred. When confirmed, implementation should begin with repository contracts and fixture tests, then build the pipeline and retrieval stages incrementally under pytest and Jest gates.
+
 ## Agentic Orchestration and MCP Extension
 
 ### 1. Framework choice
@@ -837,6 +838,7 @@ All tools require authentication in production, least-privilege identities and m
 - Jest: agent progress, trace view, MCP failure, human approval and resume states.
 - Integration tests use MCP fixtures, so no external agent provider is required.
 - Evaluation compares no-agent deterministic fallback against LangGraph and optional specialist agents on routing accuracy, tool reliability, latency and groundedness.
+
 ### 7. Multi-agent and A2A extension
 
 MCP and A2A serve different purposes:
@@ -1047,6 +1049,7 @@ stateDiagram-v2
 - Verify RTO/RPO through restore testing.
 - Pass WAF, dependency, image, IAM, SSRF, SQLi, prompt-injection and PII leakage tests.
 - Verify index promotion, rollback and source snapshot integrity.
+
 ## Queue architecture reassessment: Open Casebook
 
 **Production broker recommendation:** RabbitMQ primary; Kafka optional for replay and corpus-event fan-out
@@ -1086,6 +1089,7 @@ Low-volume, scheduled CAP/CourtListener updates do not justify Kafka operational
 ### Why not the alternative by default
 
 Kafka adds partitions, replay and consumer-group complexity, but a RabbitMQ task exchange is easier to operate for periodic bulk ingestion. SQS is a cloud alternative if the deployment is fully AWS-managed.
+
 ## MVP Agentic Runtime: LangGraph, Ollama, Google ADK and Strands
 
 The MVP adds real agent behavior through a bounded LangGraph runtime, while preserving the deterministic retrieval, SQL and evidence engines.
@@ -1142,6 +1146,17 @@ class TemplateProvider:
         # Deterministic fallback implementing the same output contract.
         ...
 ```
+
+Provider priority in the implemented MVP is **OpenRouter -> Ollama -> template**.
+OpenRouter is an OpenAI-compatible hosted endpoint, so adding it required no change to
+the agent graph: `LLMProvider` selects a transport and returns the same typed result.
+`model_mode` in the API trace records which provider served the request
+(`openrouter:<model>`, `ollama:<model>` or `template-only`), which is what makes the
+provider comparison in the evaluation report meaningful.
+
+Any hosted provider must be behind the same `LLMProvider` boundary; do not let a
+vendor SDK leak into the agent nodes. LLM synthesis output is accepted only when it
+names one of the retrieved citations, otherwise the grounded template answer is used.
 
 ### LangGraph implementation topology
 

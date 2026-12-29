@@ -1,0 +1,112 @@
+[
+  {
+    "case_id": "ill-heat-001",
+    "citation": "In re Estate of W., 2022 IL App (1st) 210001",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2022-03-15",
+    "subject_area": ["property", "habitability", "rent"],
+    "opinion": "A tenant may raise the landlord's failure to maintain a habitable premises when the landlord seeks unpaid rent. The court considers notice to the landlord, the severity of defects, and whether essential services including heat remained available.",
+    "holding": "Failure to provide heat can be relevant to a tenant's duty to pay rent when the landlord had notice and the defect was substantial.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ill-heat-002",
+    "citation": "Park v. Chicago Housing, 2018 IL App (1st) 171234",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2018-11-08",
+    "subject_area": ["property", "habitability", "housing"],
+    "opinion": "Broken heating in an apartment may establish a material breach of the warranty of habitability. A tenant must give the landlord reasonable notice and an opportunity to repair where circumstances permit.",
+    "holding": "Reasonable notice and opportunity to repair are central to a claim based on loss of heat.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ill-contract-001",
+    "citation": "Rivera v. Service Co., 2021 IL App (2d) 200555",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2021-06-30",
+    "subject_area": ["contract", "breach", "services"],
+    "opinion": "A party asserting breach must prove a valid contract, substantial performance, breach, and resulting damages. Partial performance does not automatically excuse performance by the opposing party.",
+    "holding": "The elements of breach of contract are governing in a dispute over failure to repair leased premises.",
+    "section_type": "reasoning"
+  },
+  {
+    "case_id": "il-sc-001",
+    "citation": "Chicago Property Trust v. Bell, 2019 IL 123456",
+    "court": "Illinois Supreme Court",
+    "jurisdiction": "Illinois",
+    "date": "2019-09-20",
+    "subject_area": ["property", "landlord", "tenant"],
+    "opinion": "Illinois courts evaluate the landlord-tenant relationship under the lease and the implied warranty of habitability. Retaliatory eviction claims require evidence of the landlord's purpose and protected tenant conduct.",
+    "holding": "A landlord may not evict a tenant for properly invoking habitability remedies.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "7th-001",
+    "citation": "Harris v. Housing Authority, 984 F.3d 721 (7th Cir. 2021)",
+    "court": "Seventh Circuit",
+    "jurisdiction": "Federal",
+    "date": "2021-01-12",
+    "subject_area": ["housing", "habitability", "due process"],
+    "opinion": "The Seventh Circuit found that a tenant's claim concerning unsafe heating equipment required a fact-specific due process and housing condition analysis.",
+    "holding": "Housing conditions affecting health may support federal claims where the governing statute is satisfied.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ny-001",
+    "citation": "Martin v. Albany Properties, 70 N.Y.S.3d 100 (N.Y. App. Div. 2020)",
+    "court": "New York Supreme Court",
+    "jurisdiction": "New York",
+    "date": "2020-02-20",
+    "subject_area": ["property", "rent", "repair"],
+    "opinion": "New York law permits rent withholding remedies after notice and inspection where essential services fail.",
+    "holding": "New York habitability law is persuasive, not binding on an Illinois court.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ill-premises-001",
+    "citation": "Lee v. Market Plaza, 2020 IL App (1st) 190333",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2020-08-14",
+    "subject_area": ["premises liability", "negligence"],
+    "opinion": "Premises liability requires the plaintiff to show a duty, breach, actual and proximate causation, and damages.",
+    "holding": "Property owners owe reasonable care to entrants based on status and actual or constructive notice.",
+    "section_type": "reasoning"
+  },
+  {
+    "case_id": "ill-consumer-001",
+    "citation": "Davis v. Retail Systems, 2017 IL App (1st) 162111",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2017-05-10",
+    "subject_area": ["consumer", "deception", "contract"],
+    "opinion": "A consumer protection claim requires a deceptive act likely to deceive a reasonable consumer and resulting actual damage.",
+    "holding": "Plausible contractual disclaimers do not necessarily defeat a deceptive-practice claim.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ill-family-001",
+    "citation": "Morgan v. Morgan, 2016 IL App (2d) 150444",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2016-10-03",
+    "subject_area": ["family", "custody", "best interests"],
+    "opinion": "Custody decisions rest on the child's best interests, considering the child's safety, needs and the parties' ability to provide care.",
+    "holding": "A court must evaluate best interests on the evidence rather than a presumed parental preference.",
+    "section_type": "holding"
+  },
+  {
+    "case_id": "ill-lease-001",
+    "citation": "Green Apartments v. Ortiz, 2023 IL App (1st) 221001",
+    "court": "Illinois Appellate Court",
+    "jurisdiction": "Illinois",
+    "date": "2023-01-25",
+    "subject_area": ["lease", "rent", "repairs"],
+    "opinion": "The lease does not eliminate statutory repair and habitability protections. Rent abatement or withholding depends on local statutes and the facts of notice and repair delay.",
+    "holding": "The remedies for broken essential services are fact-dependent and should be described cautiously.",
+    "section_type": "holding"
+  }
+]
