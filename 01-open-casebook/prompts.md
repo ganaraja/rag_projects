@@ -118,3 +118,5 @@ Finish the MVP: add `.env.example`, document the LLM modes and retrieval metrics
 26. Normalise markdown and whitespace before the citation gate; models italicise case names and exact matching rejects grounded answers.
 27. Pick the local model empirically: a 27B model routed and synthesised correctly where a 4B model returned `refuse` and mangled citations. Make Ollama timeouts configurable (~20 s per call for 27B).
 28. Force the deterministic provider in `backend/tests/conftest.py` so a local `.env` with Ollama enabled does not slow the test suite to ~40 s per API test.
+29. Provide `start.sh`/`stop.sh` that manage the whole stack (Docker, Ollama, index, backend, frontend). Make start idempotent, record PIDs in `.run/`, and have stop kill both the recorded PID and anything still listening on the port.
+30. Only stop Ollama if the script started it (sentinel file); leave a pre-existing daemon alone. Verify ports are free at the end of stop and exit non-zero if not.

@@ -1,6 +1,12 @@
 PYTHON ?= uv run
 
-.PHONY: setup index demo eval test lint clean
+.PHONY: setup index demo eval test lint clean up down
+
+up:
+	./start.sh
+
+down:
+	./stop.sh
 
 setup:
 	uv sync --extra dev

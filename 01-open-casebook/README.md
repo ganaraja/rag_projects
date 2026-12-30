@@ -16,11 +16,16 @@ A laptop-demoable legal precedent retrieval system with BM25, dense search, reci
 
 ## Start
 
+The simplest way to run everything:
+
 ```bash
-make setup
-make index
-make demo
+./start.sh        # PostgreSQL + Qdrant + Ollama + index + FastAPI + Vite
+./stop.sh         # Tear everything down cleanly
 ```
+
+`start.sh` is idempotent — re-running it leaves already-running components alone.
+`stop.sh` stops the servers, removes the containers (volumes preserved) and verifies
+the ports are free, so the next `./start.sh` comes up cleanly.
 
 Open:
 
@@ -29,9 +34,21 @@ Open:
 - PostgreSQL: `localhost:5432`
 - Qdrant: `localhost:6333/dashboard`
 
+Logs from the last run are in `.run/{backend,frontend,ollama}.log`.
+
+### Manual start
+
+```bash
+make setup
+make index
+make demo
+```
+
 ## Commands
 
 ```bash
+./start.sh       # Bring up the whole stack
+./stop.sh        # Tear down the whole stack
 make setup       # Create Python environment and start PostgreSQL/Qdrant
 make index       # Ingest fixture corpus and build candidate indexes
 make demo        # Start FastAPI and React

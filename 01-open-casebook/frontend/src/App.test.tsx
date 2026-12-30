@@ -42,11 +42,17 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+test("starts with an empty question and a disabled search button", () => {
+  render(<App />);
+
+  expect(screen.getByLabelText(/legal research question/i)).toHaveValue("");
+  expect(screen.getByRole("button", { name: /search cases/i })).toBeDisabled();
+});
+
 test("renders the search result and citation", async () => {
   const user = userEvent.setup();
   render(<App />);
 
-  await user.clear(screen.getByLabelText(/legal research question/i));
   await user.type(
     screen.getByLabelText(/legal research question/i),
     "broken heating in Chicago",
@@ -62,17 +68,27 @@ test("renders the search result and citation", async () => {
 
 test("shows an error if the API request fails", async () => {
   global.fetch = jest.fn().mockRejectedValue(new Error("network down"));
+  const user = userEvent.setup();
   render(<App />);
 
-  await userEvent.click(screen.getByRole("button", { name: /search cases/i }));
+  await user.type(
+    screen.getByLabelText(/legal research question/i),
+    "broken heating in Chicago",
+  );
+  await user.click(screen.getByRole("button", { name: /search cases/i }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("network down");
 });
 
 test("shows the template fallback provider by default", async () => {
+  const user = userEvent.setup();
   render(<App />);
 
-  await userEvent.click(screen.getByRole("button", { name: /search cases/i }));
+  await user.type(
+    screen.getByLabelText(/legal research question/i),
+    "broken heating in Chicago",
+  );
+  await user.click(screen.getByRole("button", { name: /search cases/i }));
 
   expect(await screen.findByText(/Template fallback/i)).toBeInTheDocument();
 });
@@ -90,10 +106,36 @@ test("shows the OpenRouter model when it served the answer", async () => {
     }),
   } as unknown as Response);
 
+  const user = userEvent.setup();
   render(<App />);
-  await userEvent.click(screen.getByRole("button", { name: /search cases/i }));
+  await user.type(
+    screen.getByLabelText(/legal research question/i),
+    "broken heating in Chicago",
+  );
+  await user.click(screen.getByRole("button", { name: /search cases/i }));
 
   expect(
     await screen.findByText(/OpenRouter · google\/gemini-2\.0-flash-001/i),
   ).toBeInTheDocument();
+});
+
+test("keeps the full Ollama model tag including its colon", async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      ...response,
+      trace: { model_mode: "ollama:qwen3.8:27b", safety_status: "approved" },
+    }),
+  } as unknown as Response);
+
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(
+    screen.getByLabelText(/legal research question/i),
+    "broken heating in Chicago",
+  );
+  await user.click(screen.getByRole("button", { name: /search cases/i }));
+
+  expect(await screen.findByText(/Ollama · qwen3\.8:27b/i)).toBeInTheDocument();
 });

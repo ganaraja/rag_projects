@@ -34,16 +34,17 @@ const API = "";
 
 function providerLabel(trace: Record<string, unknown>): string {
   const mode = String(trace.model_mode ?? "template-only");
+  // Model ids can contain colons (e.g. `qwen3.8:27b`), so strip only the
+  // provider prefix rather than splitting on every colon.
   if (mode.startsWith("openrouter:"))
-    return `OpenRouter · ${mode.split(":")[1]}`;
-  if (mode.startsWith("ollama:")) return `Ollama · ${mode.split(":")[1]}`;
+    return `OpenRouter · ${mode.slice("openrouter:".length)}`;
+  if (mode.startsWith("ollama:"))
+    return `Ollama · ${mode.slice("ollama:".length)}`;
   return "Template fallback";
 }
 
 export default function App() {
-  const [question, setQuestion] = useState(
-    "tenant refuses rent because heating is broken in Chicago",
-  );
+  const [question, setQuestion] = useState("");
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
