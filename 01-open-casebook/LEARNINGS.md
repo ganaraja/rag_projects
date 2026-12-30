@@ -8,6 +8,44 @@
 - The MVP does not need a full external LLM to demonstrate the retrieval pipeline.
 - LangGraph can be kept as an explicit orchestration runtime while the core retriever remains deterministic.
 
+## Repository layout convention (apply to all 17 projects)
+
+Segregate by role so the layout is a production template, not a demo shortcut.
+
+```text
+<project>/
+├── backend/
+│   ├── app/          # importable application package (API, domain, adapters)
+│   ├── pipeline/     # ingestion / indexing entry points
+│   ├── evals/        # evaluation harness and datasets
+│   └── tests/        # pytest suite
+├── frontend/
+│   ├── src/          # application code ONLY
+│   └── tests/        # Jest tests, setup files and mocks
+├── data/fixtures/    # committed fixture corpus
+├── results/          # generated evaluation reports
+├── start.sh / stop.sh
+└── Makefile
+```
+
+- **Frontend tests never live in `src/`.** Move `*.test.tsx`, `setupTests.ts` and
+  `styleMock.cjs` into `frontend/tests/`. Configure Jest with
+  `roots: ["<rootDir>/tests"]` and `testMatch`, and point `setupFilesAfterEnv` and
+  `moduleNameMapper` at the new paths. Test imports become `../src/App`.
+- Add `"tests"` to `tsconfig.json` `include` so tests are still type-checked, but
+  keep `vite build` pointed at `src` so tests never ship in the bundle.
+- **Pipeline and eval scripts never live in `backend/app/`.** `app` is the
+  importable package; `pipeline/` and `evals/` are runnable entry points.
+- A script in `backend/pipeline/` or `backend/evals/` is no longer a sibling of
+  `app`, so it must bootstrap `sys.path` before importing:
+  `BACKEND_DIR = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(BACKEND_DIR))`.
+  Do not add `# noqa: E402` — `E402` is not enabled in this ruff config and the
+  directive trips `RUF100`.
+- Resolve output paths from `__file__` (`PROJECT_ROOT / "results"`), not from the
+  current working directory, so the script works from any cwd.
+- Update every reference when moving a file: `Makefile`, `start.sh`, tests that
+  import the module (`from evals.eval_pipeline import ...`), and docstrings.
+
 ## Implementation facts
 
 - Fixture source data should be committed as small JSON, while bulk opinions remain generated/downloaded artifacts.
@@ -59,6 +97,7 @@
 - Copy the provider-neutral model and agent interfaces.
 - Copy the MCP tool contract style: typed input, typed output and source/index metadata.
 - Copy the LangGraph guardrail -> plan -> retrieve -> verify -> response topology.
+- Copy the repository layout convention above verbatim: `backend/{app,pipeline,evals,tests}` and `frontend/{src,tests}`. Do not re-derive it per project.
 - Replace the fixture loader, chunker and authority/domain verifier per project.
 - Keep the same degraded fallback, trace and human-review patterns for high-risk projects.
 - Use project-specific queue decisions: RabbitMQ for document/task jobs, Kafka for continuous event streams.

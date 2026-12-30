@@ -1,7 +1,7 @@
 """Qdrant-backed dense retrieval with a deterministic local fallback.
 
 `QdrantVectorStore` is the production-shaped vector index: the same collection
-that `index_pipeline.py` populates is what search queries. When Qdrant is
+that `backend/pipeline/index_pipeline.py` populates is what search queries. When Qdrant is
 unreachable (offline demo, CI, laptop without Docker) `available` is False and
 the service silently falls back to in-process cosine similarity over the fixture
 corpus, so the MVP never hard-depends on infrastructure.

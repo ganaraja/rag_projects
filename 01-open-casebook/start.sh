@@ -82,7 +82,7 @@ fi
 
 # ---------------------------------------------------------------- index
 info "Indexing fixture corpus (idempotent)"
-uv run --directory "$ROOT" python backend/index_pipeline.py
+uv run --directory "$ROOT" python backend/pipeline/index_pipeline.py
 ok "Index pipeline finished"
 
 # ---------------------------------------------------------------- backend

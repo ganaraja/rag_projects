@@ -1,8 +1,11 @@
 module.exports = {
   preset: "ts-jest",
   testEnvironment: "jsdom",
-  setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
+  // Tests live in frontend/tests, separate from application code in frontend/src.
+  roots: ["<rootDir>/tests"],
+  testMatch: ["**/*.test.ts", "**/*.test.tsx"],
+  setupFilesAfterEnv: ["<rootDir>/tests/setupTests.ts"],
   moduleNameMapper: {
-    "\\.(css)$": "<rootDir>/src/styleMock.cjs",
+    "\\.(css)$": "<rootDir>/tests/styleMock.cjs",
   },
 };

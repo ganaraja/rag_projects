@@ -33,7 +33,7 @@ def test_citation_verification_matches_fixture_citation():
 
 def test_reranker_does_not_regress_below_hybrid():
     """Guard the tuned reranker against the earlier authority-dominated regression."""
-    from eval_pipeline import QUERIES, reciprocal_rank
+    from evals.eval_pipeline import QUERIES, reciprocal_rank
 
     service = OpenCasebookService(load_fixture_chunks())
     hybrid_mrr = sum(

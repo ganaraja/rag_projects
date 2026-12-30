@@ -14,6 +14,36 @@ A laptop-demoable legal precedent retrieval system with BM25, dense search, reci
 - Optional Google ADK/AWS Strands adapter boundaries
 - MCP-style typed tool endpoints
 
+## Project layout
+
+Application code, tests, pipelines and evaluations are kept in separate folders so
+the structure carries over to production and to the other capstone projects.
+
+```text
+01-open-casebook/
+├── backend/
+│   ├── app/                  # FastAPI application and domain logic
+│   ├── pipeline/             # Ingestion / indexing jobs (index_pipeline.py)
+│   ├── evals/                # Evaluation harness (eval_pipeline.py)
+│   └── tests/                # pytest suite
+├── frontend/
+│   ├── src/                  # React application code only
+│   └── tests/                # Jest tests, setup and mocks
+├── data/fixtures/            # Committed fixture corpus
+├── results/                  # Generated evaluation reports
+├── start.sh / stop.sh        # Full stack lifecycle
+└── Makefile
+```
+
+Rules:
+
+- **No test files inside `frontend/src`.** Jest is configured with
+  `roots: ["<rootDir>/tests"]`, so a stray `*.test.tsx` in `src` is not picked up.
+- **No pipeline or eval scripts inside `backend/app`.** `app` is the importable
+  application package; `pipeline` and `evals` are runnable entry points.
+- `backend/pipeline` and `backend/evals` bootstrap `sys.path` themselves, so they
+  run as `python backend/pipeline/index_pipeline.py` from the project root.
+
 ## Start
 
 The simplest way to run everything:
@@ -55,6 +85,15 @@ make demo        # Start FastAPI and React
 make eval        # Run fixture retrieval evaluation
 make test        # Run pytest and Jest
 make lint        # Run backend lint
+```
+
+Direct invocations:
+
+```bash
+uv run python backend/pipeline/index_pipeline.py   # index
+uv run python backend/evals/eval_pipeline.py       # evaluate
+uv run pytest backend/tests                        # backend tests
+cd frontend && npm test                            # frontend tests
 ```
 
 ## LLM modes

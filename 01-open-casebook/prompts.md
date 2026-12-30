@@ -88,6 +88,31 @@ Add to the unified provider: OpenRouter first, Ollama second, deterministic temp
 
 Finish the MVP: add `.env.example`, document the LLM modes and retrieval metrics in the README, record learnings, add tests for provider fallback and vector-store degradation, wire Qdrant into the live search path, and make `make test` and `make lint` cover both backend and frontend.
 
+## Prompt 17 — Repository layout segregation (standing convention)
+
+Segregate by role so the layout is a production template and carries over to the other 16 projects without re-prompting:
+
+```text
+<project>/
+├── backend/
+│   ├── app/          # importable application package (API, domain, adapters)
+│   ├── pipeline/     # ingestion / indexing entry points
+│   ├── evals/        # evaluation harness and datasets
+│   └── tests/        # pytest suite
+├── frontend/
+│   ├── src/          # application code ONLY
+│   └── tests/        # Jest tests, setup files and mocks
+├── data/fixtures/
+├── results/
+├── start.sh / stop.sh
+└── Makefile
+```
+
+- Frontend tests must never live in `src/`. Configure Jest with `roots: ["<rootDir>/tests"]`, point `setupFilesAfterEnv` and `moduleNameMapper` at `tests/`, and import the app as `../src/App`.
+- Add `"tests"` to `tsconfig.json` `include` so tests are type-checked, but keep `vite build` pointed at `src`.
+- Pipeline and eval scripts must never live in `backend/app/`. They bootstrap `sys.path` themselves (`Path(__file__).resolve().parents[1]`) and resolve output paths from `__file__`, not cwd.
+- Update every reference when moving a file: `Makefile`, `start.sh`, tests, docstrings.
+
 ## Implementation learnings
 
 1. Keep the corpus and indexes outside source control. Commit scripts and fixture metadata, not bulk legal data.
@@ -120,3 +145,6 @@ Finish the MVP: add `.env.example`, document the LLM modes and retrieval metrics
 28. Force the deterministic provider in `backend/tests/conftest.py` so a local `.env` with Ollama enabled does not slow the test suite to ~40 s per API test.
 29. Provide `start.sh`/`stop.sh` that manage the whole stack (Docker, Ollama, index, backend, frontend). Make start idempotent, record PIDs in `.run/`, and have stop kill both the recorded PID and anything still listening on the port.
 30. Only stop Ollama if the script started it (sentinel file); leave a pre-existing daemon alone. Verify ports are free at the end of stop and exit non-zero if not.
+31. Segregate by role: `backend/{app,pipeline,evals,tests}` and `frontend/{src,tests}`. Tests never sit beside application code; pipeline/eval scripts never sit inside the importable `app` package. Apply this to every project without being asked again.
+32. A moved script is no longer a sibling of `app`, so it must insert `backend/` into `sys.path` before importing. Do not add `# noqa: E402` — it is not enabled and trips `RUF100`.
+33. Resolve generated output paths from `__file__` (`PROJECT_ROOT / "results"`), not from the current working directory.

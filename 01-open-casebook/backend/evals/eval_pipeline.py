@@ -1,8 +1,16 @@
 import json
+import sys
 from pathlib import Path
+
+# Allow running as `python backend/evals/eval_pipeline.py` from the project root.
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
 from app.fixture_store import load_fixture_chunks
 from app.rag import OpenCasebookService
+
+PROJECT_ROOT = BACKEND_DIR.parent
 
 QUERIES = [
     {"query": "tenant refuses rent because heating is broken in Chicago", "case_id": "ill-heat-001"},
@@ -68,7 +76,7 @@ def main():
         report[mode]["P@10"] = round(report[mode]["P@10"] / count, 4)
         report[mode]["hit_rate"] = round(report[mode]["hits"] / count, 4)
 
-    output_dir = Path("results")
+    output_dir = PROJECT_ROOT / "results"
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "evaluation.json"
     output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
