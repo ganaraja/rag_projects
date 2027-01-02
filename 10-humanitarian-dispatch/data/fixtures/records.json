@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "hd-001",
+    "citation": "OCHA SitRep #1, Turkey-Syria Earthquake",
+    "authority": "OCHA",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-06",
+    "subject_area": [
+      "earthquake",
+      "search and rescue",
+      "coordination"
+    ],
+    "section_type": "sitrep",
+    "text": "Search and rescue operations are ongoing with 12 urban search and rescue teams deployed to Hatay and Kahramanmaras.",
+    "source_url": "https://reliefweb.int/updates"
+  },
+  {
+    "record_id": "hd-002",
+    "citation": "OCHA SitRep #2, Turkey-Syria Earthquake",
+    "authority": "OCHA",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-08",
+    "subject_area": [
+      "earthquake",
+      "shelter",
+      "displacement"
+    ],
+    "section_type": "sitrep",
+    "text": "Over 200,000 people are sheltering in temporary sites with urgent need for winterised shelter kits.",
+    "source_url": "https://reliefweb.int/updates"
+  },
+  {
+    "record_id": "hd-003",
+    "citation": "IFRC Operations Update, Turkey-Syria",
+    "authority": "IFRC",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-10",
+    "subject_area": [
+      "earthquake",
+      "health",
+      "mobile clinic"
+    ],
+    "section_type": "sitrep",
+    "text": "Mobile health clinics are providing primary care in 14 locations with a focus on trauma and chronic disease.",
+    "source_url": "https://www.ifrc.org/document/operations-update"
+  },
+  {
+    "record_id": "hd-004",
+    "citation": "WHO Situation Report, Turkey-Syria",
+    "authority": "WHO",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-12",
+    "subject_area": [
+      "earthquake",
+      "health cluster",
+      "surveillance"
+    ],
+    "section_type": "sitrep",
+    "text": "The health cluster is supporting early warning surveillance for waterborne disease in affected provinces.",
+    "source_url": "https://www.who.int/emergencies/situation-reports"
+  },
+  {
+    "record_id": "hd-005",
+    "citation": "UNHCR Flash Update, Syria",
+    "authority": "UNHCR",
+    "scope": "Syria",
+    "date": "2023-02-14",
+    "subject_area": [
+      "earthquake",
+      "protection",
+      "displacement"
+    ],
+    "section_type": "sitrep",
+    "text": "Protection monitoring is tracking displacement and family separation in northwest Syria.",
+    "source_url": "https://www.unhcr.org/news/updates"
+  },
+  {
+    "record_id": "hd-006",
+    "citation": "OCHA SitRep #3, Turkey-Syria Earthquake",
+    "authority": "OCHA",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-15",
+    "subject_area": [
+      "earthquake",
+      "water",
+      "sanitation"
+    ],
+    "section_type": "sitrep",
+    "text": "Water trucking is reaching 85,000 people while repairs to damaged pipelines continue.",
+    "source_url": "https://reliefweb.int/updates"
+  },
+  {
+    "record_id": "hd-007",
+    "citation": "OCHA SitRep #4, Turkey-Syria Earthquake",
+    "authority": "OCHA",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-18",
+    "subject_area": [
+      "earthquake",
+      "food security",
+      "cash"
+    ],
+    "section_type": "sitrep",
+    "text": "Food assistance is being delivered through cash-based transfers where markets are functioning.",
+    "source_url": "https://reliefweb.int/updates"
+  },
+  {
+    "record_id": "hd-008",
+    "citation": "IFRC Operations Update, Syria",
+    "authority": "IFRC",
+    "scope": "Syria",
+    "date": "2023-02-20",
+    "subject_area": [
+      "earthquake",
+      "logistics",
+      "supply"
+    ],
+    "section_type": "sitrep",
+    "text": "Logistics hubs in Gaziantep and Adana are handling relief item dispatch to cross-border points.",
+    "source_url": "https://www.ifrc.org/document/operations-update"
+  },
+  {
+    "record_id": "hd-009",
+    "citation": "WHO Situation Report, Syria",
+    "authority": "WHO",
+    "scope": "Syria",
+    "date": "2023-02-22",
+    "subject_area": [
+      "earthquake",
+      "mental health",
+      "psychosocial"
+    ],
+    "section_type": "sitrep",
+    "text": "Mental health and psychosocial support teams are deployed to 9 health facilities.",
+    "source_url": "https://www.who.int/emergencies/situation-reports"
+  },
+  {
+    "record_id": "hd-010",
+    "citation": "OCHA SitRep #5, Turkey-Syria Earthquake",
+    "authority": "OCHA",
+    "scope": "Turkey-Syria",
+    "date": "2023-02-25",
+    "subject_area": [
+      "earthquake",
+      "recovery",
+      "assessment"
+    ],
+    "section_type": "sitrep",
+    "text": "A multi-sector needs assessment is planned to inform the transition from relief to recovery.",
+    "source_url": "https://reliefweb.int/updates"
+  }
+]

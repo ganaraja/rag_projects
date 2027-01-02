@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "lc-001",
+    "citation": "LAMC \u00a7 12.21.1, Height Districts",
+    "authority": "LAMC",
+    "scope": "Los Angeles",
+    "date": "2024-01-01",
+    "subject_area": [
+      "zoning",
+      "height",
+      "district"
+    ],
+    "section_type": "code_section",
+    "text": "Base height in a Height District is set by the zone and may be modified by an overlay or a specific plan.",
+    "source_url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc"
+  },
+  {
+    "record_id": "lc-002",
+    "citation": "LAMC \u00a7 12.21.1, Floor Area Ratio",
+    "authority": "LAMC",
+    "scope": "Los Angeles",
+    "date": "2024-01-01",
+    "subject_area": [
+      "zoning",
+      "far",
+      "floor area"
+    ],
+    "section_type": "code_section",
+    "text": "Floor area ratio limits the gross floor area to a multiple of the lot area and varies by zone and height district.",
+    "source_url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc"
+  },
+  {
+    "record_id": "lc-003",
+    "citation": "LAMC \u00a7 12.21.1, Parking",
+    "authority": "LAMC",
+    "scope": "Los Angeles",
+    "date": "2024-01-01",
+    "subject_area": [
+      "parking",
+      "zoning",
+      "mixed use"
+    ],
+    "section_type": "code_section",
+    "text": "Required parking is calculated from dwelling units and non-residential floor area, with reductions near transit.",
+    "source_url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc"
+  },
+  {
+    "record_id": "lc-004",
+    "citation": "LAMC \u00a7 12.22, Exceptions",
+    "authority": "LAMC",
+    "scope": "Los Angeles",
+    "date": "2024-01-01",
+    "subject_area": [
+      "exception",
+      "variance",
+      "zoning"
+    ],
+    "section_type": "code_section",
+    "text": "An exception may adjust a development standard where the adjustment is consistent with the general plan.",
+    "source_url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc"
+  },
+  {
+    "record_id": "lc-005",
+    "citation": "California Building Code \u00a7 1613, Seismic",
+    "authority": "California Building Code",
+    "scope": "California",
+    "date": "2023-01-01",
+    "subject_area": [
+      "seismic",
+      "structural",
+      "building code"
+    ],
+    "section_type": "code_section",
+    "text": "Structures in Seismic Design Category D must be designed for the ground motion parameters in \u00a7 1613.",
+    "source_url": "https://codes.iccsafe.org/content/CBC2022P1"
+  },
+  {
+    "record_id": "lc-006",
+    "citation": "California Building Code \u00a7 1613.5, Site Class",
+    "authority": "California Building Code",
+    "scope": "California",
+    "date": "2023-01-01",
+    "subject_area": [
+      "seismic",
+      "site class",
+      "soil"
+    ],
+    "section_type": "code_section",
+    "text": "Site class is determined from soil properties and affects the mapped spectral response accelerations.",
+    "source_url": "https://codes.iccsafe.org/content/CBC2022P1"
+  },
+  {
+    "record_id": "lc-007",
+    "citation": "CEQA Guidelines \u00a7 15332, Infill Exemption",
+    "authority": "CEQA",
+    "scope": "California",
+    "date": "2024-01-01",
+    "subject_area": [
+      "ceqa",
+      "infill",
+      "exemption"
+    ],
+    "section_type": "regulation",
+    "text": "An infill project on a site under five acres is exempt where it is consistent with the general plan and has no significant effects.",
+    "source_url": "https://resources.ca.gov/CNRALegacyFiles/ceqa/docs/2024_CEQA_Statutes_and_Guidelines.pdf"
+  },
+  {
+    "record_id": "lc-008",
+    "citation": "CEQA Guidelines \u00a7 15064, Significance",
+    "authority": "CEQA",
+    "scope": "California",
+    "date": "2024-01-01",
+    "subject_area": [
+      "ceqa",
+      "significance",
+      "environmental review"
+    ],
+    "section_type": "regulation",
+    "text": "A lead agency determines whether a project may have a significant effect on the environment using the checklist.",
+    "source_url": "https://resources.ca.gov/CNRALegacyFiles/ceqa/docs/2024_CEQA_Statutes_and_Guidelines.pdf"
+  },
+  {
+    "record_id": "lc-009",
+    "citation": "CEQA Guidelines \u00a7 15301, Existing Facilities",
+    "authority": "CEQA",
+    "scope": "California",
+    "date": "2024-01-01",
+    "subject_area": [
+      "ceqa",
+      "existing facilities",
+      "exemption"
+    ],
+    "section_type": "regulation",
+    "text": "Operation and minor alteration of existing facilities is exempt where there is no expansion of use beyond current levels.",
+    "source_url": "https://resources.ca.gov/CNRALegacyFiles/ceqa/docs/2024_CEQA_Statutes_and_Guidelines.pdf"
+  },
+  {
+    "record_id": "lc-010",
+    "citation": "LAMC \u00a7 12.21.1, Density Bonus",
+    "authority": "LAMC",
+    "scope": "Los Angeles",
+    "date": "2024-01-01",
+    "subject_area": [
+      "density bonus",
+      "affordable housing",
+      "zoning"
+    ],
+    "section_type": "code_section",
+    "text": "A density bonus is available where a project provides the required percentage of affordable housing units.",
+    "source_url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc"
+  }
+]

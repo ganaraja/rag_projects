@@ -113,6 +113,37 @@ Segregate by role so the layout is a production template and carries over to the
 - Pipeline and eval scripts must never live in `backend/app/`. They bootstrap `sys.path` themselves (`Path(__file__).resolve().parents[1]`) and resolve output paths from `__file__`, not cwd.
 - Update every reference when moving a file: `Makefile`, `start.sh`, tests, docstrings.
 
+## Prompt 18 — Pagination
+
+Add offset pagination to the search API and UI:
+
+- Keep `max_results` as the page size and add `offset` (`ge=0`, `le=10_000`).
+- Return per-mode `total`, `offset`, `page_size` and exact `has_more`; retrieve one sentinel row beyond the page.
+- Make ranking deterministic before slicing so pages never overlap or shift between requests.
+- Compose the answer and citations from the top of the ranking, regardless of the displayed page.
+- Let each retrieval mode page independently using a single-mode request with `generate_answer: false`; skip LLM synthesis and preserve the current answer and other columns.
+- Offer page-size selection and show pagers only where another page exists.
+
+## Prompt 19 — Filter visible results
+
+- Add one toolbar filter shared by all columns; search case-insensitively across citation, court, jurisdiction, date, section type and text on the current page.
+- Reset page cursors when the filter changes, report the hidden-row count, and show an explicit empty state.
+- Do not add a separate search box to every column.
+
+## Prompt 20 — LRU caching with freshness
+
+- Add an LRU cache with a TTL backstop for deterministic retrieval results.
+- Include the corpus fingerprint, normalized query, modes, offset and page size in the cache key.
+- Fingerprint the fixture corpus using file size and `mtime_ns`; disable caching when a fingerprint cannot be read.
+- On corpus changes, refresh the corpus and BM25 index in place before cache lookup, then invalidate old entries so newly indexed cases are visible.
+- On reload failure, keep the last good snapshot, log the error, and bypass cache until refresh succeeds.
+- Copy values at cache boundaries; expose cache statistics on `/health/ready` and the cache state in the search trace.
+- Pin planning to temperature zero and sort all ties by a stable chunk identifier before enabling caching.
+
+## Prompt 21 — Propagate pagination and caching to all projects
+
+Transfer these implementation requirements and lessons into each project's `LEARNINGS.md` and `prompts.md`. Implement the API contract, deterministic ranking, corpus refresh/cache behavior, per-mode UI pagination, shared filter and focused tests in every project still missing them. Keep project-specific fields, labels, ports and environment prefixes local; keep project-independent cache logic and styles identical.
+
 ## Implementation learnings
 
 1. Keep the corpus and indexes outside source control. Commit scripts and fixture metadata, not bulk legal data.

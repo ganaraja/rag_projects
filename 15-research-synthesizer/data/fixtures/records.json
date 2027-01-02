@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "rs-001",
+    "citation": "PubMed PMID 34567890, RCT, NSCLC",
+    "authority": "PubMed",
+    "scope": "Biomedical",
+    "date": "2023-05-20",
+    "subject_area": [
+      "nsclc",
+      "immunotherapy",
+      "randomized"
+    ],
+    "section_type": "paper",
+    "text": "A randomized trial of pembrolizumab plus chemotherapy improved overall survival versus chemotherapy alone in NSCLC.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/34567890/"
+  },
+  {
+    "record_id": "rs-002",
+    "citation": "NEJM 2023;388:1234, KEYNOTE-189",
+    "authority": "NEJM",
+    "scope": "Biomedical",
+    "date": "2023-04-01",
+    "subject_area": [
+      "nsclc",
+      "pembrolizumab",
+      "survival"
+    ],
+    "section_type": "paper",
+    "text": "At 5 years, the pembrolizumab combination reduced the risk of death by 28% versus placebo plus chemotherapy.",
+    "source_url": "https://www.nejm.org/"
+  },
+  {
+    "record_id": "rs-003",
+    "citation": "Cochrane Review CD012345, Immunotherapy",
+    "authority": "Cochrane",
+    "scope": "Biomedical",
+    "date": "2022-11-15",
+    "subject_area": [
+      "systematic review",
+      "immunotherapy",
+      "nsclc"
+    ],
+    "section_type": "review",
+    "text": "The review included 14 trials and found moderate-certainty evidence of improved survival with checkpoint inhibitors.",
+    "source_url": "https://www.cochranelibrary.com/"
+  },
+  {
+    "record_id": "rs-004",
+    "citation": "PubMed PMID 45678901, Meta-Analysis",
+    "authority": "PubMed",
+    "scope": "Biomedical",
+    "date": "2023-08-10",
+    "subject_area": [
+      "meta-analysis",
+      "pd-l1",
+      "biomarker"
+    ],
+    "section_type": "paper",
+    "text": "PD-L1 expression above 50% was associated with a higher objective response rate to first-line immunotherapy.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/45678901/"
+  },
+  {
+    "record_id": "rs-005",
+    "citation": "Lancet 2022;400:1234, Cohort",
+    "authority": "Lancet",
+    "scope": "Biomedical",
+    "date": "2022-09-10",
+    "subject_area": [
+      "cohort",
+      "toxicity",
+      "immune-related"
+    ],
+    "section_type": "paper",
+    "text": "Immune-related adverse events occurred in 31% of patients, most commonly thyroid dysfunction and pneumonitis.",
+    "source_url": "https://www.thelancet.com/"
+  },
+  {
+    "record_id": "rs-006",
+    "citation": "PubMed PMID 56789012, Biomarker Study",
+    "authority": "PubMed",
+    "scope": "Biomedical",
+    "date": "2023-02-28",
+    "subject_area": [
+      "tmb",
+      "biomarker",
+      "response"
+    ],
+    "section_type": "paper",
+    "text": "High tumor mutational burden correlated with response but did not predict survival independently of PD-L1.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/56789012/"
+  },
+  {
+    "record_id": "rs-007",
+    "citation": "Cochrane Review CD023456, Sequencing",
+    "authority": "Cochrane",
+    "scope": "Biomedical",
+    "date": "2023-01-20",
+    "subject_area": [
+      "systematic review",
+      "sequencing",
+      "treatment"
+    ],
+    "section_type": "review",
+    "text": "The review found insufficient evidence to determine the optimal sequencing of immunotherapy and chemotherapy.",
+    "source_url": "https://www.cochranelibrary.com/"
+  },
+  {
+    "record_id": "rs-008",
+    "citation": "NEJM 2024;390:567, Trial",
+    "authority": "NEJM",
+    "scope": "Biomedical",
+    "date": "2024-02-15",
+    "subject_area": [
+      "nsclc",
+      "adjuvant",
+      "trial"
+    ],
+    "section_type": "paper",
+    "text": "Adjuvant immunotherapy improved disease-free survival in resected stage II-III NSCLC.",
+    "source_url": "https://www.nejm.org/"
+  },
+  {
+    "record_id": "rs-009",
+    "citation": "PubMed PMID 67890123, Real-World Study",
+    "authority": "PubMed",
+    "scope": "Biomedical",
+    "date": "2023-10-05",
+    "subject_area": [
+      "real world",
+      "effectiveness",
+      "nsclc"
+    ],
+    "section_type": "paper",
+    "text": "Real-world effectiveness was lower than trial efficacy, with 42% of patients receiving first-line immunotherapy.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/67890123/"
+  },
+  {
+    "record_id": "rs-010",
+    "citation": "Lancet 2023;401:789, Review",
+    "authority": "Lancet",
+    "scope": "Biomedical",
+    "date": "2023-06-01",
+    "subject_area": [
+      "review",
+      "resistance",
+      "mechanism"
+    ],
+    "section_type": "review",
+    "text": "Primary resistance to checkpoint blockade is associated with low neoantigen load and immunosuppressive stroma.",
+    "source_url": "https://www.thelancet.com/"
+  }
+]

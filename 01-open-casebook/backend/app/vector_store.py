@@ -66,7 +66,10 @@ class QdrantVectorStore:
             payload["score"] = round(float(point.score), 6)
             payload["mode"] = "dense"
             results.append(payload)
-        return results
+        return sorted(
+            results,
+            key=lambda item: (-float(item["score"]), item["chunk_id"]),
+        )
 
     def count(self) -> int:
         client = self._connect()

@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "cs-001",
+    "citation": "12 CFR \u00a7 248.10, Volcker Rule",
+    "authority": "Federal Reserve",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "volcker",
+      "proprietary trading",
+      "covered fund"
+    ],
+    "section_type": "regulation",
+    "text": "A banking entity may not engage in proprietary trading or acquire an ownership interest in a covered fund.",
+    "source_url": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-248"
+  },
+  {
+    "record_id": "cs-002",
+    "citation": "12 CFR \u00a7 248.20, Permitted Activities",
+    "authority": "Federal Reserve",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "volcker",
+      "permitted",
+      "market making"
+    ],
+    "section_type": "regulation",
+    "text": "Market making, underwriting and risk-mitigating hedging are permitted activities subject to limits.",
+    "source_url": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-248"
+  },
+  {
+    "record_id": "cs-003",
+    "citation": "17 CFR \u00a7 242.200, Short Sale Definition",
+    "authority": "SEC",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "short sale",
+      "regulation sho",
+      "locate"
+    ],
+    "section_type": "regulation",
+    "text": "A short sale is any sale of a security the seller does not own or has not borrowed for delivery.",
+    "source_url": "https://www.ecfr.gov/current/title-17/chapter-II/part-242"
+  },
+  {
+    "record_id": "cs-004",
+    "citation": "17 CFR \u00a7 242.203, Locate Requirement",
+    "authority": "SEC",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "short sale",
+      "locate",
+      "threshold security"
+    ],
+    "section_type": "regulation",
+    "text": "A broker-dealer must locate borrowable securities before accepting a short sale order.",
+    "source_url": "https://www.ecfr.gov/current/title-17/chapter-II/part-242"
+  },
+  {
+    "record_id": "cs-005",
+    "citation": "31 CFR \u00a7 1010.230, Beneficial Ownership",
+    "authority": "FinCEN",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "beneficial ownership",
+      "cdd",
+      "25 percent"
+    ],
+    "section_type": "regulation",
+    "text": "A covered financial institution must identify beneficial owners holding 25% or more of a legal entity.",
+    "source_url": "https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1010"
+  },
+  {
+    "record_id": "cs-006",
+    "citation": "31 CFR \u00a7 1010.311, CTR Filing",
+    "authority": "FinCEN",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "currency transaction report",
+      "10,000",
+      "bsa"
+    ],
+    "section_type": "regulation",
+    "text": "A currency transaction report must be filed for transactions over $10,000 in a single business day.",
+    "source_url": "https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1010"
+  },
+  {
+    "record_id": "cs-007",
+    "citation": "12 CFR \u00a7 30, Safety and Soundness",
+    "authority": "OCC",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "safety and soundness",
+      "capital",
+      "examination"
+    ],
+    "section_type": "regulation",
+    "text": "The OCC examines national banks for safety and soundness including capital adequacy and asset quality.",
+    "source_url": "https://www.ecfr.gov/current/title-12/chapter-I/part-30"
+  },
+  {
+    "record_id": "cs-008",
+    "citation": "12 CFR \u00a7 215, Regulation O",
+    "authority": "Federal Reserve",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "insider lending",
+      "director",
+      "credit"
+    ],
+    "section_type": "regulation",
+    "text": "Extensions of credit to insiders must be on substantially the same terms as comparable transactions.",
+    "source_url": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-215"
+  },
+  {
+    "record_id": "cs-009",
+    "citation": "17 CFR \u00a7 240.10b-5, Anti-Fraud",
+    "authority": "SEC",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "fraud",
+      "material misstatement",
+      "securities"
+    ],
+    "section_type": "regulation",
+    "text": "It is unlawful to make a material misstatement or omit a material fact in connection with a securities transaction.",
+    "source_url": "https://www.ecfr.gov/current/title-17/chapter-II/part-240"
+  },
+  {
+    "record_id": "cs-010",
+    "citation": "12 CFR \u00a7 252, Enhanced Prudential Standards",
+    "authority": "Federal Reserve",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "enhanced prudential standards",
+      "stress testing",
+      "capital plan"
+    ],
+    "section_type": "regulation",
+    "text": "A large banking organization must conduct annual stress tests and submit a capital plan.",
+    "source_url": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-252"
+  }
+]

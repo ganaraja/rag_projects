@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "tm-001",
+    "citation": "NCT01234567, Inclusion Criteria 1",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2023-05-01",
+    "subject_area": [
+      "melanoma",
+      "braf",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Histologically confirmed stage III or IV melanoma with a documented BRAF V600E mutation.",
+    "source_url": "https://clinicaltrials.gov/study/NCT01234567"
+  },
+  {
+    "record_id": "tm-002",
+    "citation": "NCT01234567, Exclusion Criteria 4",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2023-05-01",
+    "subject_area": [
+      "melanoma",
+      "prior therapy",
+      "exclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Prior treatment with a BRAF inhibitor within 6 months is excluded unless discontinued for toxicity.",
+    "source_url": "https://clinicaltrials.gov/study/NCT01234567"
+  },
+  {
+    "record_id": "tm-003",
+    "citation": "NCT02345678, Inclusion Criteria 2",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2024-01-15",
+    "subject_area": [
+      "nsclc",
+      "pd-l1",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Non-small cell lung cancer with PD-L1 expression of at least 50% by an approved assay.",
+    "source_url": "https://clinicaltrials.gov/study/NCT02345678"
+  },
+  {
+    "record_id": "tm-004",
+    "citation": "NCT02345678, Exclusion Criteria 2",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2024-01-15",
+    "subject_area": [
+      "nsclc",
+      "autoimmune",
+      "exclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Active autoimmune disease requiring systemic treatment within 2 years is excluded.",
+    "source_url": "https://clinicaltrials.gov/study/NCT02345678"
+  },
+  {
+    "record_id": "tm-005",
+    "citation": "NCT03456789, Inclusion Criteria 1",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2023-09-20",
+    "subject_area": [
+      "breast cancer",
+      "her2",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "HER2-positive metastatic breast cancer with measurable disease per RECIST 1.1.",
+    "source_url": "https://clinicaltrials.gov/study/NCT03456789"
+  },
+  {
+    "record_id": "tm-006",
+    "citation": "NCT03456789, Inclusion Criteria 3",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2023-09-20",
+    "subject_area": [
+      "breast cancer",
+      "ecog",
+      "performance status"
+    ],
+    "section_type": "eligibility",
+    "text": "ECOG performance status of 0 or 1 at screening.",
+    "source_url": "https://clinicaltrials.gov/study/NCT03456789"
+  },
+  {
+    "record_id": "tm-007",
+    "citation": "NCT04567890, Inclusion Criteria 1",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2024-03-01",
+    "subject_area": [
+      "colorectal",
+      "msi",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "MSI-high or mismatch repair deficient metastatic colorectal cancer after at least one prior line.",
+    "source_url": "https://clinicaltrials.gov/study/NCT04567890"
+  },
+  {
+    "record_id": "tm-008",
+    "citation": "NCT04567890, Exclusion Criteria 3",
+    "authority": "ClinicalTrials.gov",
+    "scope": "United States",
+    "date": "2024-03-01",
+    "subject_area": [
+      "colorectal",
+      "organ function",
+      "exclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Inadequate organ function defined by absolute neutrophil count below 1.5 x 10^9/L is excluded.",
+    "source_url": "https://clinicaltrials.gov/study/NCT04567890"
+  },
+  {
+    "record_id": "tm-009",
+    "citation": "NCI Protocol 9876, Inclusion Criteria 1",
+    "authority": "NCI",
+    "scope": "United States",
+    "date": "2022-11-10",
+    "subject_area": [
+      "lymphoma",
+      "cd19",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Relapsed or refractory CD19-positive B-cell lymphoma after two or more prior lines of therapy.",
+    "source_url": "https://www.cancer.gov/about-cancer/treatment/clinical-trials"
+  },
+  {
+    "record_id": "tm-010",
+    "citation": "ECOG-ACRIN E1234, Inclusion Criteria 1",
+    "authority": "ECOG",
+    "scope": "United States",
+    "date": "2023-07-01",
+    "subject_area": [
+      "prostate",
+      "psa",
+      "inclusion"
+    ],
+    "section_type": "eligibility",
+    "text": "Metastatic castration-resistant prostate cancer with a rising PSA despite androgen deprivation.",
+    "source_url": "https://ecog-acrin.org/clinical-trials"
+  }
+]

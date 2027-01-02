@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "ea-001",
+    "citation": "Clean Air Act \u00a7 112, NESHAP",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "neshap",
+      "hazardous air pollutant"
+    ],
+    "section_type": "regulation",
+    "text": "Major sources of hazardous air pollutants must comply with maximum achievable control technology standards.",
+    "source_url": "https://www.epa.gov/laws-regulations/summary-clean-air-act"
+  },
+  {
+    "record_id": "ea-002",
+    "citation": "Clean Air Act \u00a7 165, PSD Permit",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "psd",
+      "prevention of significant deterioration"
+    ],
+    "section_type": "regulation",
+    "text": "A major modification requires a prevention of significant deterioration permit with best available control technology.",
+    "source_url": "https://www.epa.gov/laws-regulations/summary-clean-air-act"
+  },
+  {
+    "record_id": "ea-003",
+    "citation": "40 CFR Part 372, TRI Reporting",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "tri",
+      "toxic release inventory",
+      "reporting"
+    ],
+    "section_type": "regulation",
+    "text": "Facilities that manufacture, process or use listed chemicals above threshold quantities must report annually.",
+    "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-R/part-372"
+  },
+  {
+    "record_id": "ea-004",
+    "citation": "40 CFR Part 122, NPDES Permit",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "water",
+      "npdes",
+      "discharge"
+    ],
+    "section_type": "regulation",
+    "text": "A national pollutant discharge elimination system permit is required for point source discharges to waters of the United States.",
+    "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-D/part-122"
+  },
+  {
+    "record_id": "ea-005",
+    "citation": "Ohio EPA OAC 3745-31, PTI",
+    "authority": "Ohio EPA",
+    "scope": "Ohio",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "permit to install",
+      "ohio"
+    ],
+    "section_type": "regulation",
+    "text": "A permit to install is required before installing or modifying an air contaminant source in Ohio.",
+    "source_url": "https://epa.ohio.gov/divisions-and-offices/air-pollution-control"
+  },
+  {
+    "record_id": "ea-006",
+    "citation": "Ohio EPA OAC 3745-17, Particulate",
+    "authority": "Ohio EPA",
+    "scope": "Ohio",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "particulate",
+      "emission limit"
+    ],
+    "section_type": "regulation",
+    "text": "Visible emissions from a stack may not exceed 20% opacity except during a startup or shutdown period.",
+    "source_url": "https://epa.ohio.gov/divisions-and-offices/air-pollution-control"
+  },
+  {
+    "record_id": "ea-007",
+    "citation": "WV DEP 45 CSR 13, Air Quality",
+    "authority": "WV DEP",
+    "scope": "West Virginia",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "west virginia",
+      "permit"
+    ],
+    "section_type": "regulation",
+    "text": "A construction permit is required for any new or modified source that may emit regulated air pollutants.",
+    "source_url": "https://dep.wv.gov/daq/"
+  },
+  {
+    "record_id": "ea-008",
+    "citation": "WV DEP 47 CSR 2, Water Pollution",
+    "authority": "WV DEP",
+    "scope": "West Virginia",
+    "date": "2024-01-01",
+    "subject_area": [
+      "water",
+      "west virginia",
+      "discharge"
+    ],
+    "section_type": "regulation",
+    "text": "A West Virginia national pollutant discharge elimination system permit is required for discharges to state waters.",
+    "source_url": "https://dep.wv.gov/daq/"
+  },
+  {
+    "record_id": "ea-009",
+    "citation": "40 CFR Part 60, NSPS",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "nsps",
+      "new source"
+    ],
+    "section_type": "regulation",
+    "text": "New source performance standards set emission limits for new and modified stationary sources by category.",
+    "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60"
+  },
+  {
+    "record_id": "ea-010",
+    "citation": "40 CFR Part 63, NESHAP Subpart",
+    "authority": "EPA",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "air",
+      "neshap",
+      "subpart"
+    ],
+    "section_type": "regulation",
+    "text": "The subpart requires periodic performance testing and recordkeeping for affected sources.",
+    "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-63"
+  }
+]

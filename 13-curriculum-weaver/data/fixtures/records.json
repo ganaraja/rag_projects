@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "cw-001",
+    "citation": "arXiv:1706.03762, Attention Is All You Need",
+    "authority": "arXiv",
+    "scope": "Machine Learning",
+    "date": "2017-06-12",
+    "subject_area": [
+      "attention",
+      "transformer",
+      "self-attention"
+    ],
+    "section_type": "paper",
+    "text": "Scaled dot-product attention computes softmax(QK^T / sqrt(d_k)) V over queries, keys and values.",
+    "source_url": "https://arxiv.org/abs/1706.03762"
+  },
+  {
+    "record_id": "cw-002",
+    "citation": "arXiv:1706.03762, Section 3.2",
+    "authority": "arXiv",
+    "scope": "Machine Learning",
+    "date": "2017-06-12",
+    "subject_area": [
+      "multi-head attention",
+      "transformer",
+      "heads"
+    ],
+    "section_type": "paper",
+    "text": "Multi-head attention projects queries, keys and values into h subspaces and concatenates the outputs.",
+    "source_url": "https://arxiv.org/abs/1706.03762"
+  },
+  {
+    "record_id": "cw-003",
+    "citation": "arXiv:1706.03762, Section 3.5",
+    "authority": "arXiv",
+    "scope": "Machine Learning",
+    "date": "2017-06-12",
+    "subject_area": [
+      "positional encoding",
+      "transformer",
+      "sequence"
+    ],
+    "section_type": "paper",
+    "text": "Sinusoidal positional encodings inject order information because attention is permutation invariant.",
+    "source_url": "https://arxiv.org/abs/1706.03762"
+  },
+  {
+    "record_id": "cw-004",
+    "citation": "Textbook, Deep Learning, Ch. 6, Backpropagation",
+    "authority": "Textbook",
+    "scope": "Machine Learning",
+    "date": "2016-11-18",
+    "subject_area": [
+      "backpropagation",
+      "gradient",
+      "chain rule"
+    ],
+    "section_type": "chapter",
+    "text": "Backpropagation applies the chain rule to compute gradients of the loss with respect to each parameter.",
+    "source_url": "https://www.deeplearningbook.org/"
+  },
+  {
+    "record_id": "cw-005",
+    "citation": "Textbook, Deep Learning, Ch. 6, Optimization",
+    "authority": "Textbook",
+    "scope": "Machine Learning",
+    "date": "2016-11-18",
+    "subject_area": [
+      "gradient descent",
+      "optimization",
+      "learning rate"
+    ],
+    "section_type": "chapter",
+    "text": "Gradient descent updates parameters in the direction of the negative gradient scaled by the learning rate.",
+    "source_url": "https://www.deeplearningbook.org/"
+  },
+  {
+    "record_id": "cw-006",
+    "citation": "Course Notes, CS224N, Lecture 8",
+    "authority": "Course",
+    "scope": "Machine Learning",
+    "date": "2023-02-01",
+    "subject_area": [
+      "transformer",
+      "encoder",
+      "decoder"
+    ],
+    "section_type": "lecture",
+    "text": "The encoder processes the input sequence and the decoder generates the output autoregressively.",
+    "source_url": "https://web.stanford.edu/class/cs224n/"
+  },
+  {
+    "record_id": "cw-007",
+    "citation": "Course Notes, CS224N, Lecture 9",
+    "authority": "Course",
+    "scope": "Machine Learning",
+    "date": "2023-02-08",
+    "subject_area": [
+      "layer normalization",
+      "residual",
+      "transformer"
+    ],
+    "section_type": "lecture",
+    "text": "Each transformer sublayer uses a residual connection followed by layer normalization.",
+    "source_url": "https://web.stanford.edu/class/cs224n/"
+  },
+  {
+    "record_id": "cw-008",
+    "citation": "Survey, arXiv:2103.16775, Transformers in Vision",
+    "authority": "Survey",
+    "scope": "Machine Learning",
+    "date": "2021-03-31",
+    "subject_area": [
+      "vision transformer",
+      "patch",
+      "survey"
+    ],
+    "section_type": "survey",
+    "text": "A vision transformer splits an image into patches and treats each patch as a token for self-attention.",
+    "source_url": "https://arxiv.org/abs/2103.16775"
+  },
+  {
+    "record_id": "cw-009",
+    "citation": "arXiv:1810.04805, BERT",
+    "authority": "arXiv",
+    "scope": "Machine Learning",
+    "date": "2018-10-11",
+    "subject_area": [
+      "bert",
+      "masked language model",
+      "pretraining"
+    ],
+    "section_type": "paper",
+    "text": "BERT is pretrained with a masked language model objective and next-sentence prediction.",
+    "source_url": "https://arxiv.org/abs/1810.04805"
+  },
+  {
+    "record_id": "cw-010",
+    "citation": "arXiv:2005.14165, GPT-3",
+    "authority": "arXiv",
+    "scope": "Machine Learning",
+    "date": "2020-05-28",
+    "subject_area": [
+      "gpt",
+      "few-shot",
+      "language model"
+    ],
+    "section_type": "paper",
+    "text": "GPT-3 is a 175 billion parameter autoregressive language model evaluated in few-shot settings.",
+    "source_url": "https://arxiv.org/abs/2005.14165"
+  }
+]

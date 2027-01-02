@@ -1,0 +1,26 @@
+{
+  "bm25": {
+    "MRR": 1.0,
+    "P@10": 0.1,
+    "hits": 20,
+    "hit_rate": 1.0
+  },
+  "dense": {
+    "MRR": 1.0,
+    "P@10": 0.1,
+    "hits": 20,
+    "hit_rate": 1.0
+  },
+  "hybrid": {
+    "MRR": 1.0,
+    "P@10": 0.1,
+    "hits": 20,
+    "hit_rate": 1.0
+  },
+  "reranked": {
+    "MRR": 1.0,
+    "P@10": 0.1,
+    "hits": 20,
+    "hit_rate": 1.0
+  }
+}

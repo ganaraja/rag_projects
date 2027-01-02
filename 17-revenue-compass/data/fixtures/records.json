@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "rc-001",
+    "citation": "Data Catalog, Metric: Gross Revenue Churn",
+    "authority": "Data Catalog",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "churn",
+      "revenue",
+      "definition"
+    ],
+    "section_type": "metric_definition",
+    "text": "Gross revenue churn is lost recurring revenue from cancellations and downgrades divided by starting recurring revenue.",
+    "source_url": "https://docs.example.com/metrics/gross-revenue-churn"
+  },
+  {
+    "record_id": "rc-002",
+    "citation": "Data Catalog, Metric: Net Revenue Retention",
+    "authority": "Data Catalog",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "nrr",
+      "retention",
+      "expansion"
+    ],
+    "section_type": "metric_definition",
+    "text": "Net revenue retention is starting recurring revenue plus expansion minus contraction and churn, divided by starting revenue.",
+    "source_url": "https://docs.example.com/metrics/net-revenue-retention"
+  },
+  {
+    "record_id": "rc-003",
+    "citation": "Finance Policy, Revenue Recognition",
+    "authority": "Finance",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "revenue",
+      "recognition",
+      "policy"
+    ],
+    "section_type": "policy",
+    "text": "Recurring revenue is recognised ratably over the subscription term and excludes professional services.",
+    "source_url": "https://docs.example.com/finance/revenue-recognition"
+  },
+  {
+    "record_id": "rc-004",
+    "citation": "Warehouse Model, fct_subscription",
+    "authority": "Warehouse",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "warehouse",
+      "model",
+      "subscription"
+    ],
+    "section_type": "model",
+    "text": "The subscription fact table has one row per subscription per month with mrr, seats and status.",
+    "source_url": "https://docs.example.com/warehouse/fct_subscription"
+  },
+  {
+    "record_id": "rc-005",
+    "citation": "Product Analytics, Active Account Definition",
+    "authority": "Product",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "active account",
+      "engagement",
+      "definition"
+    ],
+    "section_type": "metric_definition",
+    "text": "An active account has at least one billable user action in the trailing 30 days.",
+    "source_url": "https://docs.example.com/product/active-account"
+  },
+  {
+    "record_id": "rc-006",
+    "citation": "Finance Policy, ARR Definition",
+    "authority": "Finance",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "arr",
+      "annual recurring revenue",
+      "definition"
+    ],
+    "section_type": "policy",
+    "text": "Annual recurring revenue is the annualised value of active subscription contracts at the end of the period.",
+    "source_url": "https://docs.example.com/finance/arr"
+  },
+  {
+    "record_id": "rc-007",
+    "citation": "Data Catalog, Metric: Logo Churn",
+    "authority": "Data Catalog",
+    "scope": "SMB",
+    "date": "2024-01-01",
+    "subject_area": [
+      "churn",
+      "logo",
+      "accounts"
+    ],
+    "section_type": "metric_definition",
+    "text": "Logo churn is the number of cancelled accounts divided by the number of accounts at the start of the period.",
+    "source_url": "https://docs.example.com/metrics/logo-churn"
+  },
+  {
+    "record_id": "rc-008",
+    "citation": "Warehouse Model, dim_account",
+    "authority": "Warehouse",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "warehouse",
+      "account",
+      "dimension"
+    ],
+    "section_type": "model",
+    "text": "The account dimension stores segment, region, plan and the current account owner.",
+    "source_url": "https://docs.example.com/warehouse/dim_account"
+  },
+  {
+    "record_id": "rc-009",
+    "citation": "Product Analytics, Expansion Revenue",
+    "authority": "Product",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "expansion",
+      "revenue",
+      "upsell"
+    ],
+    "section_type": "metric_definition",
+    "text": "Expansion revenue is incremental recurring revenue from seat additions, upgrades and usage overages.",
+    "source_url": "https://docs.example.com/product/expansion-revenue"
+  },
+  {
+    "record_id": "rc-010",
+    "citation": "Finance Policy, Quarterly Close",
+    "authority": "Finance",
+    "scope": "Enterprise",
+    "date": "2024-01-01",
+    "subject_area": [
+      "close",
+      "quarter",
+      "reporting"
+    ],
+    "section_type": "policy",
+    "text": "The quarterly close is finalised on the fifth business day after quarter end and metrics are restated thereafter.",
+    "source_url": "https://docs.example.com/finance/quarterly-close"
+  }
+]

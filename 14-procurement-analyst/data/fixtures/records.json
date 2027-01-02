@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "pa-001",
+    "citation": "FPDS Award 47QFCA23D0001, Base Award",
+    "authority": "FPDS",
+    "scope": "US Federal",
+    "date": "2023-03-15",
+    "subject_area": [
+      "contract award",
+      "it services",
+      "naics 541512"
+    ],
+    "section_type": "award",
+    "text": "A firm-fixed-price award for IT services with a base period of 12 months and four option years.",
+    "source_url": "https://www.fpds.gov/"
+  },
+  {
+    "record_id": "pa-002",
+    "citation": "FPDS Award 47QFCA23D0001, Modification P00001",
+    "authority": "FPDS",
+    "scope": "US Federal",
+    "date": "2023-09-01",
+    "subject_area": [
+      "modification",
+      "obligation",
+      "contract"
+    ],
+    "section_type": "modification",
+    "text": "Modification P00001 obligates additional funds and extends the period of performance by six months.",
+    "source_url": "https://www.fpds.gov/"
+  },
+  {
+    "record_id": "pa-003",
+    "citation": "FAR 15.101-1, Tradeoff Process",
+    "authority": "FAR",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "far",
+      "tradeoff",
+      "evaluation"
+    ],
+    "section_type": "regulation",
+    "text": "A tradeoff process allows the government to consider award to other than the lowest priced offeror.",
+    "source_url": "https://www.acquisition.gov/far/15.101-1"
+  },
+  {
+    "record_id": "pa-004",
+    "citation": "FAR 15.101-2, Lowest Price Technically Acceptable",
+    "authority": "FAR",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "far",
+      "lpta",
+      "evaluation"
+    ],
+    "section_type": "regulation",
+    "text": "Under LPTA the award is made to the lowest priced offeror that meets the technical acceptability standard.",
+    "source_url": "https://www.acquisition.gov/far/15.101-2"
+  },
+  {
+    "record_id": "pa-005",
+    "citation": "FAR 6.302-1, Only One Responsible Source",
+    "authority": "FAR",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "far",
+      "sole source",
+      "justification"
+    ],
+    "section_type": "regulation",
+    "text": "A sole-source award may be justified where only one responsible source can satisfy the requirement.",
+    "source_url": "https://www.acquisition.gov/far/6.302-1"
+  },
+  {
+    "record_id": "pa-006",
+    "citation": "SAM.gov Entity Registration, UEI ABC123DEF456",
+    "authority": "SAM.gov",
+    "scope": "US Federal",
+    "date": "2024-02-01",
+    "subject_area": [
+      "sam",
+      "registration",
+      "uei"
+    ],
+    "section_type": "registration",
+    "text": "The entity is registered and active in SAM.gov with a UEI and a small business designation.",
+    "source_url": "https://sam.gov/"
+  },
+  {
+    "record_id": "pa-007",
+    "citation": "FPDS Award 70B04C24D0002, Base Award",
+    "authority": "FPDS",
+    "scope": "US Federal",
+    "date": "2024-01-10",
+    "subject_area": [
+      "contract award",
+      "construction",
+      "naics 236220"
+    ],
+    "section_type": "award",
+    "text": "A construction award with a total evaluated price of $18.4 million and a 24-month period of performance.",
+    "source_url": "https://www.fpds.gov/"
+  },
+  {
+    "record_id": "pa-008",
+    "citation": "GAO Decision B-421234, Protest",
+    "authority": "GAO",
+    "scope": "US Federal",
+    "date": "2023-11-30",
+    "subject_area": [
+      "protest",
+      "gao",
+      "evaluation"
+    ],
+    "section_type": "decision",
+    "text": "GAO sustained the protest because the agency failed to document its evaluation of the offeror's past performance.",
+    "source_url": "https://www.gao.gov/legal/bid-protests"
+  },
+  {
+    "record_id": "pa-009",
+    "citation": "FAR 52.219-14, Limitations on Subcontracting",
+    "authority": "FAR",
+    "scope": "US Federal",
+    "date": "2024-01-01",
+    "subject_area": [
+      "far",
+      "subcontracting",
+      "small business"
+    ],
+    "section_type": "regulation",
+    "text": "A small business awardee must perform at least 50% of the cost of the contract with its own employees.",
+    "source_url": "https://www.acquisition.gov/far/52.219-14"
+  },
+  {
+    "record_id": "pa-010",
+    "citation": "FPDS Award 47QFCA24D0003, Base Award",
+    "authority": "FPDS",
+    "scope": "US Federal",
+    "date": "2024-04-05",
+    "subject_area": [
+      "contract award",
+      "cybersecurity",
+      "naics 541519"
+    ],
+    "section_type": "award",
+    "text": "A time-and-materials award for cybersecurity services with a ceiling of $5.2 million.",
+    "source_url": "https://www.fpds.gov/"
+  }
+]

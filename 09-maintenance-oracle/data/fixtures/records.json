@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "mo-001",
+    "citation": "Boeing 737-800 AMM 32-41-00, Task 1",
+    "authority": "Boeing AMM",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "landing gear",
+      "tire",
+      "inspection"
+    ],
+    "section_type": "amm_task",
+    "text": "Inspect main landing gear tires for wear to the wear limit and check pressure against the placard.",
+    "source_url": "https://www.boeing.com/commercial/airports/"
+  },
+  {
+    "record_id": "mo-002",
+    "citation": "Boeing 737-800 AMM 29-10-00, Task 2",
+    "authority": "Boeing AMM",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "hydraulic",
+      "reservoir",
+      "servicing"
+    ],
+    "section_type": "amm_task",
+    "text": "Service the hydraulic reservoir to the full line with the system depressurised and the pump off.",
+    "source_url": "https://www.boeing.com/commercial/airports/"
+  },
+  {
+    "record_id": "mo-003",
+    "citation": "FAA AD 2023-12-05, Paragraph (g)",
+    "authority": "FAA AD",
+    "scope": "737-800",
+    "date": "2023-06-15",
+    "subject_area": [
+      "airworthiness directive",
+      "flap",
+      "inspection"
+    ],
+    "section_type": "airworthiness_directive",
+    "text": "Within 500 flight cycles, inspect the flap track for corrosion and repair if found.",
+    "source_url": "https://www.faa.gov/regulations_policies/airworthiness_directives"
+  },
+  {
+    "record_id": "mo-004",
+    "citation": "FAA AD 2022-08-11, Paragraph (h)",
+    "authority": "FAA AD",
+    "scope": "737-800",
+    "date": "2022-04-20",
+    "subject_area": [
+      "airworthiness directive",
+      "fuselage",
+      "crack"
+    ],
+    "section_type": "airworthiness_directive",
+    "text": "Perform a detailed inspection of the fuselage skin lap joint for cracking at the specified stations.",
+    "source_url": "https://www.faa.gov/regulations_policies/airworthiness_directives"
+  },
+  {
+    "record_id": "mo-005",
+    "citation": "MEL 32-41-01, Tire Wear",
+    "authority": "MEL",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "mel",
+      "deferral",
+      "tire"
+    ],
+    "section_type": "mel_item",
+    "text": "A tire worn to the wear limit may be deferred only if the opposite tire on the same axle is serviceable.",
+    "source_url": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+  },
+  {
+    "record_id": "mo-006",
+    "citation": "MEL 29-10-01, Hydraulic Quantity",
+    "authority": "MEL",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "mel",
+      "deferral",
+      "hydraulic"
+    ],
+    "section_type": "mel_item",
+    "text": "A hydraulic quantity indication fault may be deferred with a daily check of the reservoir level.",
+    "source_url": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+  },
+  {
+    "record_id": "mo-007",
+    "citation": "Boeing 737-800 AMM 71-00-00, Task 3",
+    "authority": "Boeing AMM",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "engine",
+      "oil",
+      "servicing"
+    ],
+    "section_type": "amm_task",
+    "text": "Check engine oil quantity and service to the full mark with the engine shut down for at least 5 minutes.",
+    "source_url": "https://www.boeing.com/commercial/airports/"
+  },
+  {
+    "record_id": "mo-008",
+    "citation": "Boeing 737-800 AMM 24-31-00, Task 1",
+    "authority": "Boeing AMM",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "battery",
+      "electrical",
+      "charging"
+    ],
+    "section_type": "amm_task",
+    "text": "Check battery voltage and charge if below the minimum; record the specific gravity for each cell.",
+    "source_url": "https://www.boeing.com/commercial/airports/"
+  },
+  {
+    "record_id": "mo-009",
+    "citation": "ATA 100, Chapter 32, Landing Gear",
+    "authority": "ATA",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "ata",
+      "chapter",
+      "landing gear"
+    ],
+    "section_type": "reference",
+    "text": "ATA chapter 32 covers landing gear including struts, wheels, brakes and steering.",
+    "source_url": "https://www.ata.org/"
+  },
+  {
+    "record_id": "mo-010",
+    "citation": "Boeing 737-800 AMM 12-12-00, Task 1",
+    "authority": "Boeing AMM",
+    "scope": "737-800",
+    "date": "2023-01-01",
+    "subject_area": [
+      "servicing",
+      "potable water",
+      "drain"
+    ],
+    "section_type": "amm_task",
+    "text": "Drain and service the potable water system and verify the drain valve is closed before flight.",
+    "source_url": "https://www.boeing.com/commercial/airports/"
+  }
+]

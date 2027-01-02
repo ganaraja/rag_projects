@@ -15,7 +15,13 @@ class OllamaProvider:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 response = await client.post(
                     f"{settings.ollama_url}/api/generate",
-                    json={"model": settings.ollama_model, "prompt": prompt, "stream": False, "format": "json"},
+                    json={
+                        "model": settings.ollama_model,
+                        "prompt": prompt,
+                        "stream": False,
+                        "format": "json",
+                        "options": {"temperature": 0},
+                    },
                 )
                 response.raise_for_status()
                 import json

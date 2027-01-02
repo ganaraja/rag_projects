@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "so-001",
+    "citation": "Stack Overflow #1234567, accepted 2023",
+    "authority": "Stack Overflow",
+    "scope": "JavaScript",
+    "date": "2023-04-12",
+    "subject_area": [
+      "javascript",
+      "typeerror",
+      "array"
+    ],
+    "section_type": "answer",
+    "text": "Cannot read properties of undefined (reading 'map') means the value is undefined; guard with optional chaining or a default array.",
+    "source_url": "https://stackoverflow.com/questions/1234567"
+  },
+  {
+    "record_id": "so-002",
+    "citation": "MDN Web Docs, Array.prototype.map",
+    "authority": "MDN",
+    "scope": "JavaScript",
+    "date": "2024-01-01",
+    "subject_area": [
+      "javascript",
+      "array",
+      "map"
+    ],
+    "section_type": "documentation",
+    "text": "Array.prototype.map returns a new array and throws if called on null or undefined.",
+    "source_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  },
+  {
+    "record_id": "so-003",
+    "citation": "Stack Overflow #2345678, accepted 2022",
+    "authority": "Stack Overflow",
+    "scope": "JavaScript",
+    "date": "2022-09-03",
+    "subject_area": [
+      "javascript",
+      "async",
+      "await"
+    ],
+    "section_type": "answer",
+    "text": "Use for...of with await for sequential async work; Promise.all runs independent requests concurrently.",
+    "source_url": "https://stackoverflow.com/questions/2345678"
+  },
+  {
+    "record_id": "so-004",
+    "citation": "MDN Web Docs, Promise.all",
+    "authority": "MDN",
+    "scope": "JavaScript",
+    "date": "2024-01-01",
+    "subject_area": [
+      "javascript",
+      "promise",
+      "concurrency"
+    ],
+    "section_type": "documentation",
+    "text": "Promise.all rejects as soon as any input promise rejects and resolves with an array of results.",
+    "source_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+  },
+  {
+    "record_id": "so-005",
+    "citation": "Stack Overflow #3456789, accepted 2021",
+    "authority": "Stack Overflow",
+    "scope": "Python",
+    "date": "2021-06-18",
+    "subject_area": [
+      "python",
+      "pandas",
+      "settingwithcopy"
+    ],
+    "section_type": "answer",
+    "text": "SettingWithCopyWarning appears when assigning to a slice; use .loc on the original frame or .copy().",
+    "source_url": "https://stackoverflow.com/questions/3456789"
+  },
+  {
+    "record_id": "so-006",
+    "citation": "Stack Overflow #4567890, accepted 2023",
+    "authority": "Stack Overflow",
+    "scope": "Python",
+    "date": "2023-02-27",
+    "subject_area": [
+      "python",
+      "asyncio",
+      "event loop"
+    ],
+    "section_type": "answer",
+    "text": "RuntimeError: asyncio.run() cannot be called from a running event loop means you are already inside an async context.",
+    "source_url": "https://stackoverflow.com/questions/4567890"
+  },
+  {
+    "record_id": "so-007",
+    "citation": "TypeScript Docs, Narrowing",
+    "authority": "TypeScript Docs",
+    "scope": "TypeScript",
+    "date": "2024-01-01",
+    "subject_area": [
+      "typescript",
+      "narrowing",
+      "union"
+    ],
+    "section_type": "documentation",
+    "text": "Type guards narrow a union type inside the guarded branch; typeof, in and instanceof are built-in guards.",
+    "source_url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+  },
+  {
+    "record_id": "so-008",
+    "citation": "Stack Overflow #5678901, accepted 2022",
+    "authority": "Stack Overflow",
+    "scope": "TypeScript",
+    "date": "2022-11-14",
+    "subject_area": [
+      "typescript",
+      "generic",
+      "constraint"
+    ],
+    "section_type": "answer",
+    "text": "A generic constraint extends a type to require certain members; use keyof for property-name generics.",
+    "source_url": "https://stackoverflow.com/questions/5678901"
+  },
+  {
+    "record_id": "so-009",
+    "citation": "GitHub Issue #6789, react#6789",
+    "authority": "GitHub",
+    "scope": "React",
+    "date": "2023-08-05",
+    "subject_area": [
+      "react",
+      "hooks",
+      "useeffect"
+    ],
+    "section_type": "issue",
+    "text": "An effect that sets state on every render loops; add the missing dependency or guard the update.",
+    "source_url": "https://github.com/facebook/react/issues/6789"
+  },
+  {
+    "record_id": "so-010",
+    "citation": "Stack Overflow #6789012, accepted 2024",
+    "authority": "Stack Overflow",
+    "scope": "React",
+    "date": "2024-03-19",
+    "subject_area": [
+      "react",
+      "keys",
+      "list"
+    ],
+    "section_type": "answer",
+    "text": "Use a stable unique key for list items; array index keys break reconciliation when the list reorders.",
+    "source_url": "https://stackoverflow.com/questions/6789012"
+  }
+]

@@ -82,11 +82,32 @@ Segregate by role so the layout is a production template, not a demo shortcut.
 - Add a repo-root `.gitignore` before the first commit: the workspace had none, so `git add .` would have staged 8,291 files including `.venv/`, `node_modules/` and `__pycache__/`. Ignore `.env` but keep `!.env.example` so the config template stays tracked.
 - `results/evaluation.json` is a small metrics report (not bulk data) and is served by `/api/v1/evaluation/latest`, so it stays tracked; ignore only `*.log` and `*.tsbuildinfo`.
 
+## Pagination and result-set navigation
+
+- Keep `max_results` as the page size and add `offset` separately (`ge=0`, `le=10_000`).
+- Fetch `offset + page_size + 1` results so `has_more` is exact, including on a full final page.
+- Break ranking ties by stable `chunk_id` in every retrieval mode before paging.
+- Slice the stable ranked results for the requested page; do not re-query each page with a different ranking limit.
+- Compose answers and citations from the top of the ranking, regardless of the requested offset.
+- Return `total`, `offset`, `page_size` and `has_more` for each mode. When based on the fetched window, `total` is an upper bound, not a corpus-wide count.
+- Let a user select a page size and page each retrieval column independently. Fetch only the selected mode with answer generation disabled, skip LLM synthesis for that request, and preserve the answer and citations already displayed.
+- Use one toolbar filter over the current page for citation, court, jurisdiction, date, section type and text. Reset page cursors when the filter changes, report hidden rows, and show an explicit empty state.
+
+## Caching and corpus freshness
+
+- Cache retrieval only after ranking and query planning are deterministic. Pin planning temperature to zero and use stable tie-breaking.
+- Use an LRU cache with a TTL backstop. Key results by corpus fingerprint, query, modes, offset and page size.
+- Fingerprint the fixture corpus using file size and `mtime_ns`; disable caching when the fingerprint cannot be read.
+- Refresh the corpus before cache lookup. On fingerprint change, reload and rebuild the corpus and BM25 index in place, then invalidate the cache so newly indexed cases can appear immediately.
+- If a reload fails, keep the last good corpus snapshot, log the failure, and bypass cache until the current corpus can be loaded.
+- Copy values on cache insertion and retrieval so request-level mutation cannot contaminate later hits.
+- Expose cache statistics from `/health/ready` and a hit/miss/disabled marker in the search trace.
+
 ## Testing
 
-- Unit tests should exercise BM25, dense fallback, RRF, reranking, guardrails and citation verification.
+- Unit tests should exercise BM25, dense fallback, RRF, reranking, guardrails, citation verification, page boundaries and cache freshness.
 - API tests should verify blocked requests and missing citations.
-- React tests should cover loading, success, API failure and guardrail states.
+- React tests should cover loading, success, API failure, guardrail states, independent mode paging, page-size selection and filtering.
 - Mock `httpx.AsyncClient` at the module attribute (`app.llm_provider.httpx.AsyncClient`) with an `httpx.MockTransport` handler. Capturing `REAL_ASYNC_CLIENT = httpx.AsyncClient` at import time is required, otherwise a mock factory that itself constructs `httpx.AsyncClient` recurses forever.
 - Test provider fallback paths explicitly: HTTP 500, malformed JSON, and empty case list.
 - Stub the vector store with a fake that records calls to prove the adapter is actually consulted, and separately assert the local fallback when it returns nothing.
@@ -98,6 +119,8 @@ Segregate by role so the layout is a production template, not a demo shortcut.
 - Copy the MCP tool contract style: typed input, typed output and source/index metadata.
 - Copy the LangGraph guardrail -> plan -> retrieve -> verify -> response topology.
 - Copy the repository layout convention above verbatim: `backend/{app,pipeline,evals,tests}` and `frontend/{src,tests}`. Do not re-derive it per project.
+- Reuse the `offset`/`total`/`page_size`/`has_more` contract, deterministic ranking, and corpus-fingerprint LRU refresh behavior as one unit.
+- Keep the project-independent cache implementation and pagination UI styles identical across sibling projects; substitute each project's domain fields and labels.
 - Replace the fixture loader, chunker and authority/domain verifier per project.
 - Keep the same degraded fallback, trace and human-review patterns for high-risk projects.
 - Use project-specific queue decisions: RabbitMQ for document/task jobs, Kafka for continuous event streams.

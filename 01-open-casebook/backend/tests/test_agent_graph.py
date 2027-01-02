@@ -83,6 +83,25 @@ async def test_agent_refuses_adversarial_question_without_calling_llm():
 
 
 @pytest.mark.asyncio
+async def test_page_request_skips_answer_synthesis_and_keeps_top_citations():
+    llm = StubLLM()
+    state = await _agent(llm).run(
+        "req-page",
+        "broken heating Chicago",
+        ["reranked"],
+        offset=5,
+        limit=5,
+        generate_answer=False,
+    )
+
+    assert llm.plan_calls == 1
+    assert llm.synthesis_calls == 0
+    assert state["answer"]
+    assert state["citations"]
+    assert state["safety_status"] == "approved"
+
+
+@pytest.mark.asyncio
 async def test_agent_verify_drops_citations_not_in_evidence():
     llm = StubLLM()
     agent = _agent(llm)

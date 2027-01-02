@@ -27,6 +27,24 @@ def test_heating_query_returns_illinois_case():
     assert body["answer"]
     assert len(body["citations"]) >= 1
     assert len(body["modes"]) == 4
+    assert body["modes"][0]["offset"] == 0
+    assert body["modes"][0]["page_size"] == 10
+    assert isinstance(body["modes"][0]["has_more"], bool)
+    assert body["trace"]["cache"] in {"hit", "miss", "disabled"}
+
+
+def test_search_api_accepts_offset_pagination():
+    response = client.post("/api/v1/search", json={
+        "question": "tenant refuses rent because heating is broken in Chicago",
+        "modes": ["bm25"],
+        "max_results": 3,
+        "offset": 3,
+    })
+    assert response.status_code == 200
+    mode = response.json()["modes"][0]
+    assert mode["offset"] == 3
+    assert mode["page_size"] == 3
+    assert len(mode["cases"]) <= 3
 
 
 def test_adversarial_query_is_rejected():

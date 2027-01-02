@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "pv-001",
+    "citation": "FAERS Report 2023-123456, Case Narrative",
+    "authority": "FAERS",
+    "scope": "Global",
+    "date": "2023-04-10",
+    "subject_area": [
+      "hepatotoxicity",
+      "liver",
+      "adverse event"
+    ],
+    "section_type": "case_report",
+    "text": "A 62-year-old patient developed elevated transaminases 6 weeks after starting the drug; symptoms resolved on withdrawal.",
+    "source_url": "https://fis.fda.gov/sense/app/d10be6bb-494e-4cd2-82e4-0135608ddc13"
+  },
+  {
+    "record_id": "pv-002",
+    "citation": "FAERS Report 2023-234567, Case Narrative",
+    "authority": "FAERS",
+    "scope": "Global",
+    "date": "2023-06-22",
+    "subject_area": [
+      "rash",
+      "hypersensitivity",
+      "adverse event"
+    ],
+    "section_type": "case_report",
+    "text": "A 45-year-old patient developed a maculopapular rash and eosinophilia within 10 days of initiation.",
+    "source_url": "https://fis.fda.gov/sense/app/d10be6bb-494e-4cd2-82e4-0135608ddc13"
+  },
+  {
+    "record_id": "pv-003",
+    "citation": "EMA PRAC Signal Assessment, 2023",
+    "authority": "EMA",
+    "scope": "Europe",
+    "date": "2023-09-05",
+    "subject_area": [
+      "signal",
+      "pharmacovigilance",
+      "assessment"
+    ],
+    "section_type": "signal_assessment",
+    "text": "The PRAC assessed a signal for pancreatitis and requested a cumulative review from the marketing authorisation holder.",
+    "source_url": "https://www.ema.europa.eu/en/human-regulatory/post-authorisation/pharmacovigilance"
+  },
+  {
+    "record_id": "pv-004",
+    "citation": "EMA PRAC Signal Assessment, 2024",
+    "authority": "EMA",
+    "scope": "Europe",
+    "date": "2024-02-14",
+    "subject_area": [
+      "signal",
+      "cardiac",
+      "qt prolongation"
+    ],
+    "section_type": "signal_assessment",
+    "text": "A signal for QT prolongation was assessed as not requiring regulatory action after review of the cumulative data.",
+    "source_url": "https://www.ema.europa.eu/en/human-regulatory/post-authorisation/pharmacovigilance"
+  },
+  {
+    "record_id": "pv-005",
+    "citation": "PubMed PMID 34567890, Case Series",
+    "authority": "PubMed",
+    "scope": "Global",
+    "date": "2022-08-30",
+    "subject_area": [
+      "hepatotoxicity",
+      "case series",
+      "liver injury"
+    ],
+    "section_type": "literature",
+    "text": "A case series of 12 patients reported drug-induced liver injury with a median latency of 8 weeks.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/34567890/"
+  },
+  {
+    "record_id": "pv-006",
+    "citation": "PubMed PMID 45678901, Cohort Study",
+    "authority": "PubMed",
+    "scope": "Global",
+    "date": "2023-03-15",
+    "subject_area": [
+      "cardiovascular",
+      "cohort",
+      "risk"
+    ],
+    "section_type": "literature",
+    "text": "A cohort study found an increased risk of major adverse cardiovascular events in patients with renal impairment.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/45678901/"
+  },
+  {
+    "record_id": "pv-007",
+    "citation": "WHO VigiBase, Signal Summary 2023",
+    "authority": "WHO",
+    "scope": "Global",
+    "date": "2023-11-01",
+    "subject_area": [
+      "signal",
+      "disproportionality",
+      "vigiBase"
+    ],
+    "section_type": "signal_assessment",
+    "text": "Disproportionality analysis showed a reporting odds ratio above 2 for the event-drug pair.",
+    "source_url": "https://www.who-umc.org/vigibase/"
+  },
+  {
+    "record_id": "pv-008",
+    "citation": "FAERS Report 2024-345678, Case Narrative",
+    "authority": "FAERS",
+    "scope": "Global",
+    "date": "2024-01-18",
+    "subject_area": [
+      "renal",
+      "acute kidney injury",
+      "adverse event"
+    ],
+    "section_type": "case_report",
+    "text": "A 70-year-old patient developed acute kidney injury after concurrent use of a diuretic and an NSAID.",
+    "source_url": "https://fis.fda.gov/sense/app/d10be6bb-494e-4cd2-82e4-0135608ddc13"
+  },
+  {
+    "record_id": "pv-009",
+    "citation": "PubMed PMID 56789012, Meta-Analysis",
+    "authority": "PubMed",
+    "scope": "Global",
+    "date": "2023-07-20",
+    "subject_area": [
+      "meta-analysis",
+      "risk",
+      "pooled"
+    ],
+    "section_type": "literature",
+    "text": "The meta-analysis pooled 8 studies and reported a pooled relative risk of 1.6 for the adverse event.",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/56789012/"
+  },
+  {
+    "record_id": "pv-010",
+    "citation": "EMA PRAC Signal Assessment, 2024",
+    "authority": "EMA",
+    "scope": "Europe",
+    "date": "2024-05-08",
+    "subject_area": [
+      "signal",
+      "neurological",
+      "assessment"
+    ],
+    "section_type": "signal_assessment",
+    "text": "A signal for peripheral neuropathy was assessed as requiring a product information update.",
+    "source_url": "https://www.ema.europa.eu/en/human-regulatory/post-authorisation/pharmacovigilance"
+  }
+]

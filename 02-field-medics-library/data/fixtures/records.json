@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "fm-001",
+    "citation": "WHO IMCI Chart Booklet, 2014, p. 12",
+    "authority": "WHO",
+    "scope": "Global",
+    "date": "2014-01-01",
+    "subject_area": [
+      "fever",
+      "rash",
+      "pediatric"
+    ],
+    "section_type": "guideline",
+    "text": "A child with fever and a rash must be assessed for danger signs before any treatment decision.",
+    "source_url": "https://www.who.int/publications/i/item/9789241506823"
+  },
+  {
+    "record_id": "fm-002",
+    "citation": "WHO IMCI Chart Booklet, 2014, p. 18",
+    "authority": "WHO",
+    "scope": "Global",
+    "date": "2014-01-01",
+    "subject_area": [
+      "malaria",
+      "fever",
+      "rapid test"
+    ],
+    "section_type": "guideline",
+    "text": "Where malaria is endemic, a fever case requires a rapid diagnostic test before antimalarial treatment.",
+    "source_url": "https://www.who.int/publications/i/item/9789241506823"
+  },
+  {
+    "record_id": "fm-003",
+    "citation": "MSF Clinical Guidelines, 2020, Ch. 2",
+    "authority": "MSF",
+    "scope": "Humanitarian",
+    "date": "2020-01-01",
+    "subject_area": [
+      "measles",
+      "rash",
+      "outbreak"
+    ],
+    "section_type": "guideline",
+    "text": "Measles presents with fever, cough, coryza, conjunctivitis and a descending maculopapular rash.",
+    "source_url": "https://medicalguidelines.msf.org/en/viewport/CG/english/measles-16682376.html"
+  },
+  {
+    "record_id": "fm-004",
+    "citation": "MSF Clinical Guidelines, 2020, Ch. 3",
+    "authority": "MSF",
+    "scope": "Humanitarian",
+    "date": "2020-01-01",
+    "subject_area": [
+      "dengue",
+      "fever",
+      "warning signs"
+    ],
+    "section_type": "guideline",
+    "text": "Dengue warning signs include abdominal pain, persistent vomiting, fluid accumulation and mucosal bleeding.",
+    "source_url": "https://medicalguidelines.msf.org/en/viewport/CG/english/dengue-16682376.html"
+  },
+  {
+    "record_id": "fm-005",
+    "citation": "NICE NG143, Fever in under 5s, 2019",
+    "authority": "NICE",
+    "scope": "United Kingdom",
+    "date": "2019-11-07",
+    "subject_area": [
+      "fever",
+      "infant",
+      "risk stratification"
+    ],
+    "section_type": "guideline",
+    "text": "Infants under 3 months with fever are at high risk and require urgent face-to-face assessment.",
+    "source_url": "https://www.nice.org.uk/guidance/ng143"
+  },
+  {
+    "record_id": "fm-006",
+    "citation": "NICE NG143, Fever in under 5s, 2019",
+    "authority": "NICE",
+    "scope": "United Kingdom",
+    "date": "2019-11-07",
+    "subject_area": [
+      "fever",
+      "red flags",
+      "traffic light"
+    ],
+    "section_type": "guideline",
+    "text": "The traffic light system classifies fever by colour, activity, respiratory and hydration signs.",
+    "source_url": "https://www.nice.org.uk/guidance/ng143"
+  },
+  {
+    "record_id": "fm-007",
+    "citation": "CDC Yellow Book, 2024, Ch. 5",
+    "authority": "CDC",
+    "scope": "United States",
+    "date": "2024-01-01",
+    "subject_area": [
+      "typhoid",
+      "fever",
+      "travel"
+    ],
+    "section_type": "guideline",
+    "text": "Typhoid fever should be suspected in a traveller with sustained fever and abdominal symptoms.",
+    "source_url": "https://wwwnc.cdc.gov/travel/yellowbook/2024"
+  },
+  {
+    "record_id": "fm-008",
+    "citation": "CDC Yellow Book, 2024, Ch. 5",
+    "authority": "CDC",
+    "scope": "United States",
+    "date": "2024-01-01",
+    "subject_area": [
+      "dehydration",
+      "oral rehydration",
+      "diarrhoea"
+    ],
+    "section_type": "guideline",
+    "text": "Oral rehydration salts are the first-line treatment for mild to moderate dehydration in children.",
+    "source_url": "https://wwwnc.cdc.gov/travel/yellowbook/2024"
+  },
+  {
+    "record_id": "fm-009",
+    "citation": "WHO Pocket Book of Hospital Care for Children, 2013",
+    "authority": "WHO",
+    "scope": "Global",
+    "date": "2013-01-01",
+    "subject_area": [
+      "pneumonia",
+      "cough",
+      "fast breathing"
+    ],
+    "section_type": "guideline",
+    "text": "Fast breathing and chest indrawing in a child with cough indicate pneumonia requiring antibiotics.",
+    "source_url": "https://www.who.int/publications/i/item/978-92-4-154837-3"
+  },
+  {
+    "record_id": "fm-010",
+    "citation": "WHO Pocket Book of Hospital Care for Children, 2013",
+    "authority": "WHO",
+    "scope": "Global",
+    "date": "2013-01-01",
+    "subject_area": [
+      "sepsis",
+      "newborn",
+      "danger signs"
+    ],
+    "section_type": "guideline",
+    "text": "A newborn with poor feeding, lethargy or temperature instability should be treated for possible sepsis.",
+    "source_url": "https://www.who.int/publications/i/item/978-92-4-154837-3"
+  }
+]

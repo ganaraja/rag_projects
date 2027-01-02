@@ -1,8 +1,20 @@
+import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = ROOT / "data" / "fixtures" / "cases.json"
+
+
+def corpus_fingerprint() -> str | None:
+    try:
+        stat = FIXTURE_PATH.stat()
+    except OSError:
+        return None
+    digest = hashlib.blake2b(digest_size=8)
+    digest.update(str(stat.st_size).encode("utf-8"))
+    digest.update(str(stat.st_mtime_ns).encode("utf-8"))
+    return digest.hexdigest()
 
 
 def load_fixture_chunks() -> list[dict]:

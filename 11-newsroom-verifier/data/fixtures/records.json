@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "nv-001",
+    "citation": "Congress.gov, Roll Call Vote 118-1-123",
+    "authority": "Congress.gov",
+    "scope": "US Federal",
+    "date": "2023-08-01",
+    "subject_area": [
+      "voting record",
+      "infrastructure",
+      "senate"
+    ],
+    "section_type": "record",
+    "text": "The Senate voted 69-30 to pass the infrastructure bill; Senator Smith voted in favour.",
+    "source_url": "https://www.congress.gov/roll-call-votes"
+  },
+  {
+    "record_id": "nv-002",
+    "citation": "Congress.gov, Roll Call Vote 118-1-124",
+    "authority": "Congress.gov",
+    "scope": "US Federal",
+    "date": "2023-08-02",
+    "subject_area": [
+      "voting record",
+      "infrastructure",
+      "amendment"
+    ],
+    "section_type": "record",
+    "text": "An amendment to the infrastructure bill failed 48-51; Senator Smith voted against the amendment.",
+    "source_url": "https://www.congress.gov/roll-call-votes"
+  },
+  {
+    "record_id": "nv-003",
+    "citation": "FEC Filing, Committee C00123456, Q2 2024",
+    "authority": "FEC",
+    "scope": "US Federal",
+    "date": "2024-07-15",
+    "subject_area": [
+      "campaign finance",
+      "contributions",
+      "disclosure"
+    ],
+    "section_type": "filing",
+    "text": "The committee reported $1.2 million in receipts and $0.9 million in disbursements for the quarter.",
+    "source_url": "https://www.fec.gov/data/"
+  },
+  {
+    "record_id": "nv-004",
+    "citation": "FEC Filing, Committee C00123456, Q1 2024",
+    "authority": "FEC",
+    "scope": "US Federal",
+    "date": "2024-04-15",
+    "subject_area": [
+      "campaign finance",
+      "contributions",
+      "disclosure"
+    ],
+    "section_type": "filing",
+    "text": "Individual contributions accounted for 78% of total receipts in the first quarter.",
+    "source_url": "https://www.fec.gov/data/"
+  },
+  {
+    "record_id": "nv-005",
+    "citation": "Census Bureau, ACS 2022, Table S1901",
+    "authority": "Census",
+    "scope": "US Federal",
+    "date": "2023-09-14",
+    "subject_area": [
+      "income",
+      "household",
+      "statistics"
+    ],
+    "section_type": "dataset",
+    "text": "Median household income was $74,580 in 2022, a 2.3% decline in real terms from 2021.",
+    "source_url": "https://data.census.gov/"
+  },
+  {
+    "record_id": "nv-006",
+    "citation": "Census Bureau, ACS 2022, Table DP03",
+    "authority": "Census",
+    "scope": "US Federal",
+    "date": "2023-09-14",
+    "subject_area": [
+      "poverty",
+      "employment",
+      "statistics"
+    ],
+    "section_type": "dataset",
+    "text": "The poverty rate was 11.5% in 2022, with 37.9 million people in poverty.",
+    "source_url": "https://data.census.gov/"
+  },
+  {
+    "record_id": "nv-007",
+    "citation": "Federal Register, 88 FR 12345",
+    "authority": "Federal Register",
+    "scope": "US Federal",
+    "date": "2023-05-10",
+    "subject_area": [
+      "regulation",
+      "notice",
+      "comment"
+    ],
+    "section_type": "notice",
+    "text": "The agency proposes a rule and invites public comment within 60 days of publication.",
+    "source_url": "https://www.federalregister.gov/"
+  },
+  {
+    "record_id": "nv-008",
+    "citation": "Congress.gov, Bill H.R. 1234, Status",
+    "authority": "Congress.gov",
+    "scope": "US Federal",
+    "date": "2023-06-20",
+    "subject_area": [
+      "legislation",
+      "status",
+      "house"
+    ],
+    "section_type": "record",
+    "text": "H.R. 1234 passed the House and was referred to the Senate Committee on Finance.",
+    "source_url": "https://www.congress.gov/bill/118th-congress"
+  },
+  {
+    "record_id": "nv-009",
+    "citation": "Congress.gov, Bill S. 567, Cosponsors",
+    "authority": "Congress.gov",
+    "scope": "US Federal",
+    "date": "2023-07-11",
+    "subject_area": [
+      "legislation",
+      "cosponsor",
+      "senate"
+    ],
+    "section_type": "record",
+    "text": "S. 567 has 14 cosponsors, including Senator Smith, and was introduced on 11 July 2023.",
+    "source_url": "https://www.congress.gov/bill/118th-congress"
+  },
+  {
+    "record_id": "nv-010",
+    "citation": "Federal Register, 88 FR 67890",
+    "authority": "Federal Register",
+    "scope": "US Federal",
+    "date": "2023-09-28",
+    "subject_area": [
+      "regulation",
+      "final rule",
+      "effective date"
+    ],
+    "section_type": "notice",
+    "text": "The final rule takes effect 30 days after publication and applies to covered entities.",
+    "source_url": "https://www.federalregister.gov/"
+  }
+]

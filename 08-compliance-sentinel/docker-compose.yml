@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: compliance_sentinel
+      POSTGRES_USER: compliance_sentinel
+      POSTGRES_PASSWORD: compliance_sentinel
+    ports:
+      - "5439:5432"
+    volumes:
+      - compliance_sentinel_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compliance_sentinel -d compliance_sentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  qdrant:
+    # Keep in step with the qdrant-client version resolved in uv.lock; the client
+    # warns when the server major/minor line differs.
+    image: qdrant/qdrant:v1.21.0
+    ports:
+      - "6340:6333"
+      - "6341:6334"
+    volumes:
+      - compliance_sentinel_qdrant:/qdrant/storage
+    healthcheck:
+      # The qdrant image ships neither wget nor curl, so probe the readiness
+      # endpoint over bash's /dev/tcp instead.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /healthz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && grep -q passed <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  compliance_sentinel_postgres:
+  compliance_sentinel_qdrant:

@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "ea-001",
+    "citation": "10-K FY2023, Item 7, MD&A",
+    "authority": "SEC 10-K",
+    "scope": "Technology",
+    "date": "2024-02-15",
+    "subject_area": [
+      "revenue",
+      "recognition",
+      "subscription"
+    ],
+    "section_type": "mda",
+    "text": "Subscription revenue is recognised ratably over the contract term beginning when the service is made available.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-002",
+    "citation": "10-K FY2023, Note 2, Revenue",
+    "authority": "SEC 10-K",
+    "scope": "Technology",
+    "date": "2024-02-15",
+    "subject_area": [
+      "revenue",
+      "performance obligation",
+      "asc 606"
+    ],
+    "section_type": "note",
+    "text": "The company identifies distinct performance obligations and allocates transaction price by relative standalone selling price.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-003",
+    "citation": "10-Q Q3 FY2024, Item 2, MD&A",
+    "authority": "SEC 10-Q",
+    "scope": "Technology",
+    "date": "2024-11-01",
+    "subject_area": [
+      "segment",
+      "reporting",
+      "operating income"
+    ],
+    "section_type": "mda",
+    "text": "The company reports two segments: Cloud Platform and Professional Services, with segment operating income excluding stock-based compensation.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-004",
+    "citation": "10-K FY2023, Item 1A, Risk Factors",
+    "authority": "SEC 10-K",
+    "scope": "Technology",
+    "date": "2024-02-15",
+    "subject_area": [
+      "risk",
+      "customer concentration",
+      "renewal"
+    ],
+    "section_type": "risk_factor",
+    "text": "A small number of customers account for a significant portion of revenue and their failure to renew would materially harm results.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-005",
+    "citation": "10-K FY2023, Item 7, Liquidity",
+    "authority": "SEC 10-K",
+    "scope": "Technology",
+    "date": "2024-02-15",
+    "subject_area": [
+      "liquidity",
+      "cash flow",
+      "capex"
+    ],
+    "section_type": "mda",
+    "text": "Operating cash flow was sufficient to fund capital expenditures and share repurchases without drawing on the credit facility.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-006",
+    "citation": "10-Q Q2 FY2024, Note 8, Debt",
+    "authority": "SEC 10-Q",
+    "scope": "Technology",
+    "date": "2024-08-02",
+    "subject_area": [
+      "debt",
+      "covenant",
+      "interest"
+    ],
+    "section_type": "note",
+    "text": "The revolving credit facility carries a leverage covenant of 3.5x and bears interest at SOFR plus 125 basis points.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-007",
+    "citation": "10-K FY2023, Item 8, Goodwill",
+    "authority": "SEC 10-K",
+    "scope": "Healthcare",
+    "date": "2024-02-20",
+    "subject_area": [
+      "goodwill",
+      "impairment",
+      "acquisition"
+    ],
+    "section_type": "note",
+    "text": "Goodwill is tested annually for impairment and an impairment charge is recorded when carrying value exceeds fair value.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-008",
+    "citation": "10-Q Q1 FY2024, Item 2, MD&A",
+    "authority": "SEC 10-Q",
+    "scope": "Healthcare",
+    "date": "2024-05-03",
+    "subject_area": [
+      "gross margin",
+      "product mix",
+      "pricing"
+    ],
+    "section_type": "mda",
+    "text": "Gross margin improved 180 basis points year over year driven by favourable product mix and lower freight costs.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-009",
+    "citation": "8-K, Item 2.02, Results of Operations",
+    "authority": "SEC 8-K",
+    "scope": "Technology",
+    "date": "2024-10-24",
+    "subject_area": [
+      "guidance",
+      "outlook",
+      "revenue"
+    ],
+    "section_type": "current_report",
+    "text": "The company raised full-year revenue guidance to a range of $1.20 billion to $1.22 billion.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  },
+  {
+    "record_id": "ea-010",
+    "citation": "Earnings Call Q3 FY2024, prepared remarks",
+    "authority": "Earnings Call",
+    "scope": "Technology",
+    "date": "2024-10-24",
+    "subject_area": [
+      "net revenue retention",
+      "churn",
+      "expansion"
+    ],
+    "section_type": "transcript",
+    "text": "Net revenue retention was 112% in the quarter, with expansion in existing accounts offsetting elevated SMB churn.",
+    "source_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+  }
+]

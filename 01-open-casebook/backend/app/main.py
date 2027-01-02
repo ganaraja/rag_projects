@@ -36,16 +36,24 @@ def ready():
     qdrant_ok = vector_store.available
     return {
         "status": "ready" if qdrant_ok else "degraded",
-        "chunks": len(chunks),
+        "chunks": len(rag_service.corpus.chunks),
         "postgres": "configured",
         "qdrant": "ready" if qdrant_ok else "degraded-fixture-fallback",
+        "cache": rag_service.cache.stats(),
     }
 
 
 @app.post("/api/v1/search", response_model=SearchResponse)
 async def search(request: SearchRequest):
     request_id = str(uuid.uuid4())
-    state = await agent.run(request_id, request.question, request.modes)
+    state = await agent.run(
+        request_id,
+        request.question,
+        request.modes,
+        offset=request.offset,
+        limit=request.max_results,
+        generate_answer=request.generate_answer,
+    )
 
     guardrail = {
         "allowed": state.get("guardrail_allowed", False),
@@ -63,13 +71,16 @@ async def search(request: SearchRequest):
             "route": state.get("plan", {}).get("route", "mixed"),
             "safety_status": state.get("safety_status", "review"),
             "mode_count": len(modes),
+            "offset": request.offset,
+            "page_size": request.max_results,
+            "cache": state.get("cache", "disabled"),
         },
     )
 
 
 @app.get("/api/v1/cases/{case_id}")
 def case_detail(case_id: str):
-    for chunk in chunks:
+    for chunk in rag_service.corpus.chunks:
         if chunk["case_id"] == case_id:
             return chunk
     return {"detail": "Case not found"}
@@ -93,7 +104,7 @@ def mcp_dense(payload: dict):
 @app.post("/mcp/tools/citation.verify")
 def mcp_citation_verify(payload: dict):
     citations = payload.get("citations", [])
-    known = {chunk["citation"] for chunk in chunks}
+    known = {chunk["citation"] for chunk in rag_service.corpus.chunks}
     return {
         "tool": "citation.verify",
         "valid": [citation for citation in citations if citation in known],

@@ -1,0 +1,152 @@
+[
+  {
+    "record_id": "pp-001",
+    "citation": "US 10,123,456 B2, Claim 1",
+    "authority": "USPTO",
+    "scope": "United States",
+    "date": "2019-02-05",
+    "subject_area": [
+      "crispr",
+      "base editing",
+      "cas9"
+    ],
+    "section_type": "claim",
+    "text": "A base editor comprising a catalytically impaired Cas9 fused to a deaminase and a guide RNA targeting a genomic locus.",
+    "source_url": "https://patents.google.com/patent/US10123456B2"
+  },
+  {
+    "record_id": "pp-002",
+    "citation": "US 10,234,567 B2, Claim 1",
+    "authority": "USPTO",
+    "scope": "United States",
+    "date": "2019-06-11",
+    "subject_area": [
+      "pegRNA",
+      "prime editing",
+      "guide rna"
+    ],
+    "section_type": "claim",
+    "text": "A prime editing guide RNA comprising a spacer, a scaffold and a 3' extension encoding a desired edit.",
+    "source_url": "https://patents.google.com/patent/US10234567B2"
+  },
+  {
+    "record_id": "pp-003",
+    "citation": "EP 3 456 789 A1, Claim 1",
+    "authority": "EPO",
+    "scope": "Europe",
+    "date": "2020-03-18",
+    "subject_area": [
+      "crispr",
+      "cdk4",
+      "targeting"
+    ],
+    "section_type": "claim",
+    "text": "A method of editing the CDK4 locus in a mammalian cell using a base editor and a locus-specific guide RNA.",
+    "source_url": "https://patents.google.com/patent/EP3456789A1"
+  },
+  {
+    "record_id": "pp-004",
+    "citation": "WO 2020/123456 A1, Claim 1",
+    "authority": "WIPO",
+    "scope": "International",
+    "date": "2020-06-25",
+    "subject_area": [
+      "enhancer",
+      "editing efficiency",
+      "small molecule"
+    ],
+    "section_type": "claim",
+    "text": "A method of increasing editing efficiency by contacting a cell with a small-molecule enhancer during editing.",
+    "source_url": "https://patents.google.com/patent/WO2020123456A1"
+  },
+  {
+    "record_id": "pp-005",
+    "citation": "KR 10-2015-0012345 A, Claim 1",
+    "authority": "KIPO",
+    "scope": "Korea",
+    "date": "2015-02-03",
+    "subject_area": [
+      "crispr",
+      "cas9",
+      "deaminase"
+    ],
+    "section_type": "claim",
+    "text": "A fusion protein comprising a Cas9 nickase and a cytidine deaminase for targeted base conversion.",
+    "source_url": "https://patents.google.com/patent/KR20150012345A"
+  },
+  {
+    "record_id": "pp-006",
+    "citation": "US 9,876,543 B2, Claim 1",
+    "authority": "USPTO",
+    "scope": "United States",
+    "date": "2018-01-09",
+    "subject_area": [
+      "crispr",
+      "screening",
+      "library"
+    ],
+    "section_type": "claim",
+    "text": "A pooled guide RNA library for genome-wide screening comprising at least 10,000 distinct spacers.",
+    "source_url": "https://patents.google.com/patent/US9876543B2"
+  },
+  {
+    "record_id": "pp-007",
+    "citation": "US 10,345,678 B2, Claim 1",
+    "authority": "USPTO",
+    "scope": "United States",
+    "date": "2019-10-01",
+    "subject_area": [
+      "delivery",
+      "lipid nanoparticle",
+      "mrna"
+    ],
+    "section_type": "claim",
+    "text": "A lipid nanoparticle comprising an ionizable lipid and an mRNA encoding a base editor.",
+    "source_url": "https://patents.google.com/patent/US10345678B2"
+  },
+  {
+    "record_id": "pp-008",
+    "citation": "EP 3 567 890 A1, Claim 1",
+    "authority": "EPO",
+    "scope": "Europe",
+    "date": "2020-09-09",
+    "subject_area": [
+      "crispr",
+      "indel",
+      "repair"
+    ],
+    "section_type": "claim",
+    "text": "A method of inducing a precise deletion by paired guide RNAs flanking a target segment.",
+    "source_url": "https://patents.google.com/patent/EP3567890A1"
+  },
+  {
+    "record_id": "pp-009",
+    "citation": "WO 2021/234567 A1, Claim 1",
+    "authority": "WIPO",
+    "scope": "International",
+    "date": "2021-11-18",
+    "subject_area": [
+      "crispr",
+      "diagnostic",
+      "detection"
+    ],
+    "section_type": "claim",
+    "text": "A method of detecting a target nucleic acid using a Cas enzyme with collateral cleavage activity.",
+    "source_url": "https://patents.google.com/patent/WO2021234567A1"
+  },
+  {
+    "record_id": "pp-010",
+    "citation": "US 10,456,789 B2, Claim 1",
+    "authority": "USPTO",
+    "scope": "United States",
+    "date": "2019-12-17",
+    "subject_area": [
+      "crispr",
+      "plant",
+      "editing"
+    ],
+    "section_type": "claim",
+    "text": "A method of editing a plant genome by delivering a base editor ribonucleoprotein to a protoplast.",
+    "source_url": "https://patents.google.com/patent/US10456789B2"
+  }
+]
